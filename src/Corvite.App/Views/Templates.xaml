@@ -765,12 +765,12 @@
                 </ControlTemplate>
             </Button.Template>
             <StackPanel>
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="14" Foreground="{StaticResource Fg}"/>
-                    <Border Style="{StaticResource NewBadge}" Margin="6,0,0,0" Visibility="{Binding IsNew, Converter={StaticResource B2V}}">
+                <WrapPanel>
+                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="14" Foreground="{StaticResource Fg}" TextWrapping="Wrap" Margin="0,0,6,0"/>
+                    <Border Style="{StaticResource NewBadge}" Margin="0,2,0,0" Visibility="{Binding IsNew, Converter={StaticResource B2V}}">
                         <TextBlock Text="NEW" FontFamily="{StaticResource MonoFont}" FontWeight="SemiBold" FontSize="9" Foreground="{StaticResource Ground}"/>
                     </Border>
-                </StackPanel>
+                </WrapPanel>
                 <TextBlock Text="{Binding Detail}" Foreground="{StaticResource Go}" FontFamily="{StaticResource MonoFont}" FontSize="11" Margin="0,4,0,0"
                            TextWrapping="Wrap" Visibility="{Binding HasDetail, Converter={StaticResource B2V}}"/>
                 <TextBlock Text="{Binding Sub}" Foreground="{StaticResource Fg2}" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0"/>
@@ -863,10 +863,10 @@
 
                 <Border Grid.Column="1" Style="{StaticResource GlassCard}" Padding="16,14" Margin="0,0,12,0">
                     <StackPanel>
-                        <Grid>
-                            <TextBlock Text="{loc:T ov2.gain}" Style="{StaticResource Cap}"/>
-                            <Button Style="{StaticResource FixBtn}" Content="{loc:T ov2.details}" Command="{Binding Main.OpenBenchCommand}" HorizontalAlignment="Right"/>
-                        </Grid>
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Style="{StaticResource FixBtn}" Content="{loc:T ov2.details}" Command="{Binding Main.OpenBenchCommand}" Margin="8,0,0,0"/>
+                            <TextBlock Text="{loc:T ov2.gain}" Style="{StaticResource Cap}" TextTrimming="CharacterEllipsis"/>
+                        </DockPanel>
                         <StackPanel Visibility="{Binding Main.HasMeasured, Converter={StaticResource B2V}}" Margin="0,8,0,0">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="{Binding Main.MeasuredAvg}" Foreground="{StaticResource Ok}" FontFamily="{StaticResource DisplayFont}" FontWeight="Bold" FontSize="32"/>
@@ -886,10 +886,10 @@
                             <TextBlock Text="{loc:T ov2.estnote}" Foreground="{StaticResource Fg2}" FontSize="12.5" TextWrapping="Wrap" Margin="0,6,0,10"/>
                             <Button Style="{StaticResource Btn}" Content="{loc:T ov2.measure}" Command="{Binding Main.OpenBenchCommand}" HorizontalAlignment="Left" Padding="12,6" FontSize="12.5"/>
                         </StackPanel>
-                        <Grid Margin="0,14,0,0">
-                            <TextBlock Text="{loc:T ov.risk}" Foreground="{StaticResource Fg2}" FontSize="12.5"/>
-                            <TextBlock Text="{Binding Main.RiskWord}" Foreground="{Binding Main.RiskBrush}" FontWeight="SemiBold" FontSize="13" HorizontalAlignment="Right"/>
-                        </Grid>
+                        <DockPanel Margin="0,14,0,0">
+                            <TextBlock DockPanel.Dock="Right" Text="{Binding Main.RiskWord}" Foreground="{Binding Main.RiskBrush}" FontWeight="SemiBold" FontSize="13" Margin="8,0,0,0"/>
+                            <TextBlock Text="{loc:T ov.risk}" Foreground="{StaticResource Fg2}" FontSize="12.5" TextTrimming="CharacterEllipsis"/>
+                        </DockPanel>
                         <Grid Margin="0,6,0,0" Height="12">
                             <Border Height="6" CornerRadius="3" Background="{StaticResource Ramp}" Opacity="0.85"/>
                             <Grid>
@@ -931,16 +931,15 @@
             <!-- profiles -->
             <Border Style="{StaticResource GlassCard}" Padding="16,14" Margin="0,12,0,0">
                 <StackPanel>
-                    <Grid Margin="0,0,0,10">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="{loc:T prof}" Style="{StaticResource Cap}" Margin="0,0,12,0"/>
-                            <TextBlock Text="{loc:T ov2.profnote}" Foreground="{StaticResource Fg3}" FontSize="12" VerticalAlignment="Center"/>
-                        </StackPanel>
-                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <DockPanel Margin="0,0,0,10">
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="12,0,0,0">
                             <Button Style="{StaticResource SmallBtn}" Content="{loc:T pf.imp}" ToolTip="{loc:T pf.imp.tip}" Command="{Binding Main.ImportProfileCommand}" Margin="0,0,8,0"/>
                             <Button Style="{StaticResource SmallBtn}" Content="{loc:T pf.exp}" ToolTip="{loc:T pf.exp.tip}" Command="{Binding Main.ExportProfileCommand}"/>
                         </StackPanel>
-                    </Grid>
+                        <TextBlock Text="{loc:T prof}" Style="{StaticResource Cap}" Margin="0,0,12,0"/>
+                        <TextBlock Text="{loc:T ov2.profnote}" Foreground="{StaticResource Fg3}" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                   ToolTip="{loc:T ov2.profnote}"/>
+                    </DockPanel>
                     <UniformGrid Columns="5" Margin="0,0,-8,0">
                         <ContentControl Content="{Binding Main.Profiles[0]}" ContentTemplate="{StaticResource ProfileCard}"/>
                         <ContentControl Content="{Binding Main.Profiles[1]}" ContentTemplate="{StaticResource ProfileCard}"/>

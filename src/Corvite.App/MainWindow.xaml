@@ -144,14 +144,17 @@
             <!-- ===== Action bar ===== -->
             <Border Grid.Row="2" Background="#06FFFFFF" BorderBrush="#14FFFFFF" BorderThickness="0,1,0,0" Padding="20,0,14,0" Height="60">
                 <Grid>
-                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <Ellipse Width="8" Height="8" Margin="0,0,10,0" Fill="{Binding PendingDot}"/>
-                        <TextBlock Text="{Binding PendingText}" FontSize="13.5"/>
-                        <TextBlock Text="{Binding PendingDetail}" Foreground="{StaticResource Fg3}" FontSize="12.5" Margin="8,0,0,0" VerticalAlignment="Center"/>
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                    <DockPanel VerticalAlignment="Center" Margin="0,0,12,0" ClipToBounds="True" LastChildFill="True"
+                               ToolTip="{Binding PendingDetail}">
+                        <Ellipse DockPanel.Dock="Left" Width="8" Height="8" Margin="0,0,10,0" Fill="{Binding PendingDot}" VerticalAlignment="Center"/>
+                        <TextBlock DockPanel.Dock="Left" Text="{Binding PendingText}" FontSize="13.5" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding PendingDetail}" Foreground="{StaticResource Fg3}" FontSize="12.5" Margin="8,0,0,0" VerticalAlignment="Center"
+                                   TextTrimming="CharacterEllipsis"/>
+                    </DockPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                         <Button Style="{StaticResource GhostBtn}" Content="{loc:T pd.preview}" Command="{Binding DiffToggleCommand}" IsEnabled="{Binding HasChanges}" Margin="0,0,8,0"/>
-                        <Button Style="{StaticResource UndoBtn}" Content="{loc:T undo}" Command="{Binding UndoCommand}" IsEnabled="{Binding CanUndo}" Margin="0,0,8,0"/>
+                        <Button Style="{StaticResource UndoBtn}" Content="{loc:T undo.s}" ToolTip="{loc:T undo}" Command="{Binding UndoCommand}" IsEnabled="{Binding CanUndo}" Margin="0,0,8,0"/>
                         <Button Style="{StaticResource GhostBtn}" Content="{loc:T rv}" Command="{Binding RevertCommand}" IsEnabled="{Binding CanRevert}" Margin="0,0,8,0"/>
                         <Button Style="{StaticResource Btn}" Content="{loc:T ap}" Command="{Binding ApplyCommand}" IsEnabled="{Binding CanApply}" Margin="0,0,8,0"/>
                         <Button Style="{StaticResource PrimaryBtn}" Content="{loc:T ab.btn}" Command="{Binding ApplyBenchCommand}" IsEnabled="{Binding CanApplyBench}"

@@ -110,8 +110,11 @@ public partial class MainViewModel
     }
 
     // ---------------------------------------------------------------- live strip
-    public string LiveCpu => LastSample == null ? "—" : $"{LastSample.CpuLoad ?? 0:0}% · {(LastSample.CpuClockMhz ?? 0) / 1000:0.00} GHz";
-    public string LiveGpu => LastSample == null ? "—" : $"{LastSample.GpuLoad ?? 0:0}% · {LastSample.GpuCoreMhz ?? 0:0} MHz";
+    private static string Join(params string?[] parts) => parts.Any(p => p != null) ? string.Join(" · ", parts.Where(p => p != null)) : "—";
+    public string LiveCpu => LastSample is not { } s ? "—"
+        : Join(s.CpuLoad is double l ? $"{l:0}%" : null, s.CpuClockMhz is double c && c > 0 ? $"{c / 1000:0.00} GHz" : null);
+    public string LiveGpu => LastSample is not { } s ? "—"
+        : Join(s.GpuLoad is double l ? $"{l:0}%" : null, s.GpuCoreMhz is double c && c > 0 ? $"{c:0} MHz" : null);
     public string LiveRam => LastSample == null ? "—" : $"{Loc.I["ov.of"]}{Math.Round(LastSample.RamTotalGb)} {Loc.I["gb"]}";
 
     /// <summary>The NVIDIA limit history (null for other cards).</summary>
@@ -122,7 +125,7 @@ public partial class MainViewModel
     public string WatchText => _s["g_roll"] < 0.5 ? Loc.I["wd.st.off"]
         : _lastRollback is DateTime r ? string.Format(Loc.I["wd.st.rolled"], r.ToString("HH:mm"))
         : HasPushChanges ? Loc.I["wd.st.armed"] : Loc.I["wd.st.idle"];
-    public Brush WatchBrush => _s["g_roll"] < 0.5 ? Palette.Stop : _lastRollback != null ? Palette.Warn : HasPushChanges ? Palette.Ok : Palette.Dim;
+    public Brush WatchBrush => _s["g_roll"] < 0.5 ? Palette.Stop : _lastRollback != null ? Palette.Warn : HasPushChanges ? Palette.AccentLight : Palette.Ok;
     private DateTime? _lastRollback;
 
     // ---------------------------------------------------------------- pending summary + preview

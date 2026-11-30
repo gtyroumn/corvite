@@ -900,10 +900,10 @@
   <data name="ab.tip" xml:space="preserve"><value>Заміряє FPS з поточними налаштуваннями, застосовує зміни й заміряє знову в тій самій сцені</value></data>
   <data name="ab.red" xml:space="preserve"><value>Частина змін у червоній зоні: спершу підтвердьте їх кнопкою «Застосувати».</value></data>
   <data name="ab.nogame" xml:space="preserve"><value>Спершу запустіть гру: замір вимірює запущену гру.</value></data>
-  <data name="wd.st.off" xml:space="preserve"><value>Сторож вимкнений</value></data>
-  <data name="wd.st.rolled" xml:space="preserve"><value>Відкат о {0}</value></data>
-  <data name="wd.st.armed" xml:space="preserve"><value>Сторож на варті</value></data>
-  <data name="wd.st.idle" xml:space="preserve"><value>Сторож увімкнений</value></data>
+  <data name="wd.st.off" xml:space="preserve"><value>Захист вимкнено</value></data>
+  <data name="wd.st.rolled" xml:space="preserve"><value>Захист: відкат о {0}</value></data>
+  <data name="wd.st.armed" xml:space="preserve"><value>Захист стежить за розгоном</value></data>
+  <data name="wd.st.idle" xml:space="preserve"><value>Захист увімкнено</value></data>
   <data name="ov2.intro" xml:space="preserve"><value>Перевірено за вашим залізом, потім виміряно.</value></data>
   <data name="ov2.check" xml:space="preserve"><value>ПЕРЕВІРКА СИСТЕМИ</value></data>
   <data name="ov2.findings" xml:space="preserve"><value>знахідок:</value></data>
@@ -953,4 +953,5 @@
   <data name="bn.st.a1" xml:space="preserve"><value>{0} с · {1:0} FPS</value></data>
   <data name="bn.st.b0" xml:space="preserve"><value>та сама сцена</value></data>
   <data name="bn.applying" xml:space="preserve"><value>Застосовую зміни…</value></data>
+  <data name="undo.s" xml:space="preserve"><value>Відкотити</value></data>
 </root>

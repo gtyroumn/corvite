@@ -900,10 +900,10 @@
   <data name="ab.tip" xml:space="preserve"><value>Captures FPS with the current settings, applies the changes, captures again in the same scene</value></data>
   <data name="ab.red" xml:space="preserve"><value>Some changes are in the red zone: confirm them with Apply first.</value></data>
   <data name="ab.nogame" xml:space="preserve"><value>Start a game first: the benchmark measures the running game.</value></data>
-  <data name="wd.st.off" xml:space="preserve"><value>Watchdog off</value></data>
-  <data name="wd.st.rolled" xml:space="preserve"><value>Rolled back at {0}</value></data>
-  <data name="wd.st.armed" xml:space="preserve"><value>Watchdog armed</value></data>
-  <data name="wd.st.idle" xml:space="preserve"><value>Watchdog on</value></data>
+  <data name="wd.st.off" xml:space="preserve"><value>Protection off</value></data>
+  <data name="wd.st.rolled" xml:space="preserve"><value>Protection: rolled back at {0}</value></data>
+  <data name="wd.st.armed" xml:space="preserve"><value>Protection watching the overclock</value></data>
+  <data name="wd.st.idle" xml:space="preserve"><value>Protection on</value></data>
   <data name="ov2.intro" xml:space="preserve"><value>Checked against your hardware, then measured.</value></data>
   <data name="ov2.check" xml:space="preserve"><value>SYSTEM CHECK</value></data>
   <data name="ov2.findings" xml:space="preserve"><value>findings:</value></data>
@@ -953,4 +953,5 @@
   <data name="bn.st.a1" xml:space="preserve"><value>{0} s · {1:0} FPS</value></data>
   <data name="bn.st.b0" xml:space="preserve"><value>same scene</value></data>
   <data name="bn.applying" xml:space="preserve"><value>Applying the changes…</value></data>
+  <data name="undo.s" xml:space="preserve"><value>Undo</value></data>
 </root>
