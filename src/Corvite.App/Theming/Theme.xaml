@@ -60,9 +60,9 @@
         <GradientStop Color="#4D7A5CC8" Offset="1"/>
     </LinearGradientBrush>
     <Style x:Key="GlassCard" TargetType="Border">
-        <Setter Property="CornerRadius" Value="20"/>
-        <Setter Property="Background" Value="{StaticResource GlassBody}"/>
-        <Setter Property="BorderBrush" Value="{StaticResource GlassEdge}"/>
+        <Setter Property="CornerRadius" Value="14"/>
+        <Setter Property="Background" Value="#0EFFFFFF"/>
+        <Setter Property="BorderBrush" Value="#1AFFFFFF"/>
         <Setter Property="BorderThickness" Value="1"/>
     </Style>
 
@@ -78,6 +78,67 @@
     <FontFamily x:Key="BodyFont">pack://application:,,,/Assets/Fonts/#IBM Plex Sans, Segoe UI</FontFamily>
     <FontFamily x:Key="DisplayFont">pack://application:,,,/Assets/Fonts/#Tektur, Segoe UI Semibold</FontFamily>
     <FontFamily x:Key="MonoFont">pack://application:,,,/Assets/Fonts/#JetBrains Mono, Consolas</FontFamily>
+
+    <!-- small caps label of a card -->
+    <Style x:Key="Cap" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource MonoFont}"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="FontSize" Value="11"/>
+        <Setter Property="Foreground" Value="{StaticResource Fg3}"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+    <!-- NEW badge -->
+    <Style x:Key="NewBadge" TargetType="Border">
+        <Setter Property="Background" Value="{StaticResource Go}"/>
+        <Setter Property="CornerRadius" Value="4"/>
+        <Setter Property="Padding" Value="5,1"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+    <!-- small violet action inside a list (Fix, Use) -->
+    <Style x:Key="FixBtn" TargetType="Button">
+        <Setter Property="Foreground" Value="#d2b4ff"/>
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="FontWeight" Value="Medium"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Bd" Background="#24B583FF" BorderBrush="#59B583FF" BorderThickness="1" CornerRadius="7" Padding="10,3">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="#3DB583FF"/></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <!-- one button of a segmented control; Tag = selected -->
+    <Style x:Key="SegBtn" TargetType="Button">
+        <Setter Property="Foreground" Value="{StaticResource Fg2}"/>
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="FontWeight" Value="Medium"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Bd" Background="Transparent" Padding="12,6">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="#0FFFFFFF"/></Trigger>
+                        <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="#38B583FF"/>
+                            <Setter Property="Foreground" Value="{StaticResource Fg}"/>
+                        </DataTrigger>
+                        <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.45"/></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
 
     <!-- ===== Buttons ===== -->
     <!-- rounded text box (AI chat input) -->
@@ -121,14 +182,14 @@
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
                     <Grid>
-                        <Border x:Name="Bd" Background="{StaticResource GlassBtn}" BorderBrush="#24FFFFFF"
-                                BorderThickness="1" CornerRadius="12" Padding="{TemplateBinding Padding}">
+                        <Border x:Name="Bd" Background="#0FFFFFFF" BorderBrush="#24FFFFFF"
+                                BorderThickness="1" CornerRadius="9" Padding="{TemplateBinding Padding}">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource GlassBtnHover}"/>
+                            <Setter TargetName="Bd" Property="Background" Value="#1FFFFFFF"/>
                             <Setter TargetName="Bd" Property="BorderBrush" Value="#3DFFFFFF"/>
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
@@ -150,8 +211,8 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="Bd" Background="Transparent" BorderBrush="{StaticResource Line}"
-                            BorderThickness="1" CornerRadius="12" Padding="{TemplateBinding Padding}">
+                    <Border x:Name="Bd" Background="Transparent" BorderBrush="#24FFFFFF"
+                            BorderThickness="1" CornerRadius="9" Padding="{TemplateBinding Padding}">
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <ControlTemplate.Triggers>
@@ -179,18 +240,14 @@
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
                     <Grid>
-                        <!-- glow lives on its own layer: an effect on the button itself would blur the text -->
-                        <Border x:Name="Glow" CornerRadius="12" Background="#7a0dd4" Margin="2,4,2,0" IsHitTestVisible="False">
-                            <Border.Effect><DropShadowEffect Color="#7a0dd4" Opacity="0.55" BlurRadius="18" ShadowDepth="3" Direction="270"/></Border.Effect>
-                        </Border>
-                        <Border x:Name="Bd" Background="{StaticResource GlassBtnPrimary}" BorderBrush="Transparent"
-                                BorderThickness="1" CornerRadius="12" Padding="{TemplateBinding Padding}">
+                        <Border x:Name="Bd" Background="#7a0dd4" BorderBrush="#8f2ae6"
+                                BorderThickness="1" CornerRadius="9" Padding="{TemplateBinding Padding}">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource GlassBtnPrimaryHover}"/>
+                            <Setter TargetName="Bd" Property="Background" Value="#8f2ae6"/>
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
                             <Setter Property="RenderTransform">
@@ -199,7 +256,6 @@
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter Property="Opacity" Value="0.45"/>
-                            <Setter TargetName="Glow" Property="Visibility" Value="Collapsed"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -270,7 +326,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="Bd" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="14" Padding="12,10">
+                    <Border x:Name="Bd" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="8" Padding="12,7">
                         <ContentPresenter/>
                     </Border>
                     <ControlTemplate.Triggers>
@@ -279,8 +335,7 @@
                             <Setter Property="Foreground" Value="{StaticResource Fg}"/>
                         </Trigger>
                         <Trigger Property="Tag" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource GlassSel}"/>
-                            <Setter TargetName="Bd" Property="BorderBrush" Value="#66C9A2FF"/>
+                            <Setter TargetName="Bd" Property="Background" Value="#38B583FF"/>
                             <Setter Property="Foreground" Value="{StaticResource Fg}"/>
                         </Trigger>
                     </ControlTemplate.Triggers>

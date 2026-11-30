@@ -56,6 +56,8 @@ public sealed partial class BenchmarkPage : PageVm
         OnPropertyChanged(nameof(NotRunning)); OnPropertyChanged(nameof(Rows)); OnPropertyChanged(nameof(Verdict));
         OnPropertyChanged(nameof(VerdictBrush)); OnPropertyChanged(nameof(LineA)); OnPropertyChanged(nameof(LineB));
         OnPropertyChanged(nameof(ChartMax)); OnPropertyChanged(nameof(ChartMin)); OnPropertyChanged(nameof(Budget));
+        foreach (var n in new[] { nameof(StageA), nameof(StageApply), nameof(StageB), nameof(StageDecide), nameof(StageAText), nameof(StageBText) }) OnPropertyChanged(n);
+        _m.NotifyMeasured();
     }
 
     public override void Refresh()
@@ -65,11 +67,32 @@ public sealed partial class BenchmarkPage : PageVm
     }
 
     [RelayCommand] private void UseDetected() { if (_m.CurrentGameName is { } g) Game = g; else Status = Loc.I["bn.nogame"]; }
+    // ---------------------------------------------------------------- stages: 1 capture A · 2 apply · 3 capture B · 4 decide
+    private int _histAtA = -1;
+    public bool StageA => RunA != null;
+    public bool StageApply => RunA != null && _m.HistDepth > _histAtA;
+    public bool StageB => RunB != null;
+    public bool StageDecide => RunA != null && RunB != null;
+    public string StageAText => RunA == null ? Loc.I["bn.st.a0"] : string.Format(Loc.I["bn.st.a1"], RunA.Seconds, RunA.AvgFps);
+    public string StageBText => RunB == null ? Loc.I["bn.st.b0"] : string.Format(Loc.I["bn.st.a1"], RunB.Seconds, RunB.AvgFps);
+
+    /// <summary>"Apply &amp; benchmark": capture A, apply the pending changes, capture B, all while the game keeps running.</summary>
+    public async Task RunWithApply(Func<Task> apply)
+    {
+        if (Running || ToolMissing) return;
+        if (_m.CurrentGameName is { } g) Game = g;
+        await Capture(true);
+        if (RunA == null) return;
+        Status = Loc.I["bn.applying"];
+        await apply();
+        await Capture(false);
+    }
+
     [RelayCommand] private Task CaptureA() => Capture(true);
     [RelayCommand] private Task CaptureB() => Capture(false);
     [RelayCommand] private void Cancel() => _cts?.Cancel();
     [RelayCommand] private void Clear() { RunA = null; RunB = null; Status = ""; }
-    [RelayCommand] private void Keep() { RunA = RunB; RunB = null; Status = Loc.I["bn.kept"]; }
+    [RelayCommand] private void Keep() { RunA = RunB; RunB = null; _histAtA = _m.HistDepth; Status = Loc.I["bn.kept"]; }
     [RelayCommand] private async Task RollBack() { await _m.UndoLastForBench(); RunB = null; Status = Loc.I["bn.rolled"]; }
 
     private async Task Capture(bool a)
@@ -95,7 +118,7 @@ public sealed partial class BenchmarkPage : PageVm
             }
             var r = await capture;
             SystemSounds.Asterisk.Play();
-            if (a) { RunA = r; RunB = null; Status = Loc.I["bn.a_done"]; }
+            if (a) { RunA = r; RunB = null; _histAtA = _m.HistDepth; Status = Loc.I["bn.a_done"]; }
             else { RunB = r; Status = Loc.I["bn.b_done"]; }
         }
         catch (OperationCanceledException) { Status = Loc.I["bn.cancelled"]; }

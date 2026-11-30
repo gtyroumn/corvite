@@ -22,6 +22,8 @@ public sealed class SectionVm : ObservableObject
     public string Name => Loc.I[$"n_{_key}"];
     public string Description => Loc.I[$"d_{_key}"];
     public string CountText => _count > 0 ? _count.ToString() : "";
+    /// <summary>Pages added in 2.0 carry a NEW badge in the rail.</summary>
+    public bool IsNew => Id == Section.Benchmark;
     public bool HasCounter => Id is not (Section.Overview or Section.Hardware or Section.RamTimings or Section.Benchmark);
 
     public int Count { set { _count = value; OnPropertyChanged(nameof(CountText)); } }
@@ -38,6 +40,10 @@ public sealed class ProfileVm : ObservableObject
     public ProfileVm(string id, int level) { Id = id; Level = level; }
     public string Name => Loc.I[$"prof.{Id}.name"];
     public string Sub => Loc.I[$"prof.{Id}.sub"];
+    /// <summary>What the profile does on this PC (e.g. "core +120 · mem +400"), empty for Default / Safe.</summary>
+    public string Detail { get; set; } = "";
+    public bool HasDetail => Detail.Length > 0;
+    public bool IsNew => Id == "quiet";
     public bool Dot1 => Level >= 1;
     public bool Dot2 => Level >= 2;
     public bool Dot3 => Level >= 3;
@@ -123,13 +129,13 @@ public sealed class SectionPage : PageVm
     public ICommand ResetCommand { get; }
     /// <summary>Tuning guide card, only on the Processor and Graphics pages.</summary>
     public TuningGuideVm? Guide { get; }
-    /// <summary>Extra card above the guide (NVIDIA tools on the Graphics page).</summary>
-    public GpuToolsVm? Tools { get; }
-    public SectionPage(SectionVm sec, List<GroupVm> groups, ICommand reset, TuningGuideVm? guide = null, GpuToolsVm? tools = null)
+    /// <summary>Extra card above the guide (NVIDIA tools on the Graphics page, thermal guard on the Processor page).</summary>
+    public object? Tools { get; }
+    public SectionPage(SectionVm sec, List<GroupVm> groups, ICommand reset, TuningGuideVm? guide = null, object? tools = null)
     { _sec = sec; Groups = groups; ResetCommand = reset; Guide = guide; Tools = tools; }
     public string Title => _sec.Name;
     public string Description => _sec.Description;
-    public override void Refresh() { base.Refresh(); Guide?.Refresh(); Tools?.Refresh(); foreach (var g in Groups) { g.Refresh(); foreach (var t in g.Items) t.Refresh(); } }
+    public override void Refresh() { base.Refresh(); Guide?.Refresh(); (Tools as GpuToolsVm)?.Refresh(); (Tools as CpuGuardVm)?.Refresh(); foreach (var g in Groups) { g.Refresh(); foreach (var t in g.Items) t.Refresh(); } }
 }
 
 /// <summary>Placeholder for pages that belong to later development stages (TZ section 15).</summary>

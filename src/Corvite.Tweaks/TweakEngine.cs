@@ -37,6 +37,9 @@ public sealed class TweakEngine
 
     public bool IsDriverBound(string id) => DriverBound.Contains(id);
 
+    /// <summary>The change only takes effect after a restart.</summary>
+    public bool NeedsReboot(string id) => _t.TryGetValue(id, out var t) && t.RequiresReboot;
+
     /// <summary>Implemented and (when conditional) applicable to this machine. Reads the current value on the way.</summary>
     public bool IsAvailable(string id, HardwareInfo hw)
     {

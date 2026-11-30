@@ -112,11 +112,26 @@
                 </StackPanel>
                 <StackPanel Grid.Column="2" VerticalAlignment="Center">
                     <Grid Margin="0,0,0,4">
-                        <TextBlock Text="{Binding ValueText}" FontFamily="{StaticResource MonoFont}" FontWeight="Medium" FontSize="13"/>
+                        <TextBlock Text="{Binding ValueText}" FontFamily="{StaticResource MonoFont}" FontWeight="Medium" FontSize="13"
+                                   Visibility="{Binding HasTrack, Converter={StaticResource B2V}}"/>
                         <TextBlock Text="{Binding LevelWord}" Foreground="{Binding LevelBrush}" HorizontalAlignment="Right"
                                    FontFamily="{StaticResource MonoFont}" FontWeight="SemiBold" FontSize="10.5"/>
                     </Grid>
+                    <Border CornerRadius="9" BorderBrush="#1FFFFFFF" BorderThickness="1" ClipToBounds="True" HorizontalAlignment="Stretch"
+                            Visibility="{Binding HasSegments, Converter={StaticResource B2V}}" IsEnabled="{Binding IsEnabled}">
+                        <ItemsControl ItemsSource="{Binding Segments}">
+                            <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:SegmentVm}">
+                                    <Button Style="{StaticResource SegBtn}" Tag="{Binding IsOn}" Command="{Binding Command}">
+                                        <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis"/>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Border>
                     <Slider Style="{StaticResource RiskSlider}" Tag="{Binding ZoneBrush}" IsEnabled="{Binding IsEnabled}"
+                            Visibility="{Binding HasTrack, Converter={StaticResource B2V}}"
                             Minimum="{Binding Minimum, Mode=OneWay}" Maximum="{Binding Maximum, Mode=OneWay}"
                             TickFrequency="{Binding Step, Mode=OneWay}" IsSnapToTickEnabled="True"
                             SmallChange="{Binding Step, Mode=OneWay}" LargeChange="{Binding Step, Mode=OneWay}"
@@ -145,8 +160,7 @@
     <!-- ===== Section header ===== -->
     <DataTemplate DataType="{x:Type vm:GroupVm}">
         <StackPanel Margin="0,0,0,0">
-            <TextBlock Text="{Binding Title}" Foreground="{StaticResource Fg3}" FontFamily="{StaticResource DisplayFont}"
-                       FontWeight="SemiBold" FontSize="11" Margin="2,20,0,8"/>
+            <TextBlock Text="{Binding Title}" Style="{StaticResource Cap}" Margin="2,20,0,8"/>
             <Border Style="{StaticResource GlassCard}">
                 <Border CornerRadius="19" ClipToBounds="True">
                     <ItemsControl ItemsSource="{Binding Items}" Margin="0,-1,0,0"/>
@@ -159,7 +173,7 @@
         <StackPanel>
             <Grid>
                 <StackPanel>
-                    <TextBlock Text="{Binding Title}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="24"/>
+                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="22"/>
                     <TextBlock Text="{Binding Description}" Foreground="{StaticResource Fg2}" Margin="0,4,0,0" MaxWidth="560" HorizontalAlignment="Left" TextWrapping="Wrap"/>
                 </StackPanel>
                 <Button Style="{StaticResource SmallBtn}" Command="{Binding ResetCommand}" Content="{loc:T reset}"
@@ -171,11 +185,60 @@
         </StackPanel>
     </DataTemplate>
 
+    <!-- ===== Processor page: thermal guard limits and the dual-CCD X3D note ===== -->
+    <DataTemplate DataType="{x:Type vm:CpuGuardVm}">
+        <Grid Margin="0,16,0,2">
+            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+            <Border Style="{StaticResource GlassCard}" Padding="16,14" BorderBrush="#66F2873A" Visibility="{Binding IsX3d, Converter={StaticResource B2V}}" Margin="0,0,12,0">
+                <StackPanel>
+                    <Grid>
+                        <TextBlock Text="{loc:T cpu.x3d.t}" Style="{StaticResource Cap}"/>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Ellipse Width="7" Height="7" Fill="{StaticResource Hot}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                            <TextBlock Text="{loc:T cpu.x3d.lock}" Foreground="{StaticResource Hot}" FontSize="12"/>
+                        </StackPanel>
+                    </Grid>
+                    <TextBlock Text="{Binding X3dText}" Foreground="{StaticResource Fg2}" FontSize="12.5" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                </StackPanel>
+            </Border>
+            <Border Padding="16,14">
+                <Border.Style>
+                    <Style TargetType="Border" BasedOn="{StaticResource GlassCard}">
+                        <Setter Property="Grid.Column" Value="2"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsX3d}" Value="False">
+                                <Setter Property="Grid.Column" Value="0"/><Setter Property="Grid.ColumnSpan" Value="3"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <StackPanel>
+                    <Grid>
+                        <TextBlock Text="{loc:T cpu.guard}" Style="{StaticResource Cap}"/>
+                        <TextBlock Text="{loc:T cpu.guard.src}" Foreground="{StaticResource Fg3}" FontSize="11.5" HorizontalAlignment="Right"/>
+                    </Grid>
+                    <Grid Margin="0,10,0,0">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+                        <TextBlock Text="{loc:T cpu.gl.cpu}" Foreground="{StaticResource Fg2}" FontSize="12.5" Margin="0,0,0,6"/>
+                        <TextBlock Grid.Column="1" Text="{Binding CpuLimit}" FontFamily="{StaticResource MonoFont}" FontSize="12.5"/>
+                        <TextBlock Grid.Row="1" Text="{loc:T cpu.gl.gpu}" Foreground="{StaticResource Fg2}" FontSize="12.5" Margin="0,0,0,6"/>
+                        <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding GpuLimit}" FontFamily="{StaticResource MonoFont}" FontSize="12.5"/>
+                        <TextBlock Grid.Row="2" Text="{loc:T cpu.gl.hot}" Foreground="{StaticResource Fg2}" FontSize="12.5" Margin="0,0,0,6"/>
+                        <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding HotLimit}" FontFamily="{StaticResource MonoFont}" FontSize="12.5"/>
+                        <TextBlock Grid.Row="3" Text="{loc:T cpu.gl.what}" Foreground="{StaticResource Fg2}" FontSize="12.5"/>
+                        <TextBlock Grid.Row="3" Grid.Column="1" Text="{loc:T cpu.gl.whatv}" FontSize="12.5"/>
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </DataTemplate>
+
     <!-- ===== NVIDIA tools: what limits the clock + core clock scanner (Graphics page) ===== -->
     <DataTemplate DataType="{x:Type vm:GpuToolsVm}">
         <Border Style="{StaticResource GlassCard}" Padding="18,16" Margin="0,16,0,2">
             <StackPanel>
-                <TextBlock Text="{loc:T gt.t}" Foreground="{StaticResource Fg3}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="11" Margin="0,0,0,10"/>
+                <TextBlock Text="{loc:T gt.t}" Style="{StaticResource Cap}" Margin="0,0,0,10"/>
                 <UniformGrid Columns="4" Margin="0,0,0,12">
                     <StackPanel Margin="0,0,12,0">
                         <TextBlock Text="{loc:T gt.clock}" Foreground="{StaticResource Fg3}" FontSize="12"/>
@@ -203,10 +266,31 @@
 
                 <Border BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Margin="0,14,0,0" Padding="0,12,0,0">
                     <StackPanel>
-                        <TextBlock Text="{loc:T gt.sc.t}" FontWeight="SemiBold" FontSize="13.5"/>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{loc:T gt.sc.t}" Style="{StaticResource Cap}"/>
+                            <Border Style="{StaticResource NewBadge}" Margin="8,0,0,0"><TextBlock Text="NEW" FontFamily="{StaticResource MonoFont}" FontWeight="SemiBold" FontSize="9" Foreground="{StaticResource Ground}"/></Border>
+                        </StackPanel>
                         <TextBlock Text="{loc:T gt.sc.d}" Foreground="{StaticResource Fg2}" FontSize="12.5" TextWrapping="Wrap" Margin="0,4,0,10"/>
                         <ProgressBar Height="6" Maximum="1" Value="{Binding ScanProgress, Mode=OneWay}" Background="{StaticResource Raise}" Foreground="{StaticResource Go}"
                                      BorderThickness="0" Margin="0,0,0,8" Visibility="{Binding Scanning, Converter={StaticResource B2V}}"/>
+                        <ItemsControl ItemsSource="{Binding Steps}" Height="68" Margin="0,0,0,6" Visibility="{Binding HasSteps, Converter={StaticResource B2V}}">
+                            <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:ScanStepVm}">
+                                    <StackPanel Width="40" Margin="0,0,4,0" VerticalAlignment="Bottom">
+                                        <Border Height="{Binding BarHeight}" CornerRadius="3" Background="{Binding Fill}" Opacity="0.85"/>
+                                        <TextBlock Text="{Binding Label}" Foreground="{StaticResource Fg3}" FontFamily="{StaticResource MonoFont}" FontSize="10" HorizontalAlignment="Center" Margin="0,3,0,0"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <ItemsControl ItemsSource="{Binding Log}" Margin="0,0,0,6">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding}" Foreground="{StaticResource Fg3}" FontFamily="{StaticResource MonoFont}" FontSize="11" TextWrapping="Wrap"/>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
                         <TextBlock Text="{Binding ScanText}" Foreground="{StaticResource Fg2}" FontSize="12.5" TextWrapping="Wrap" Margin="0,0,0,8"/>
                         <TextBlock Text="{Binding ResultText}" Foreground="{StaticResource Ok}" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,8"
                                    Visibility="{Binding HasResult, Converter={StaticResource B2V}}"/>
@@ -227,8 +311,31 @@
     <!-- ===== Benchmark: measured before / after (PresentMon) ===== -->
     <DataTemplate DataType="{x:Type vm:BenchmarkPage}">
         <StackPanel>
-            <TextBlock Text="{Binding Title}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="24"/>
+            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="22"/>
             <TextBlock Text="{Binding Description}" Foreground="{StaticResource Fg2}" Margin="0,4,0,16" MaxWidth="620" HorizontalAlignment="Left" TextWrapping="Wrap"/>
+
+            <UniformGrid Columns="4" Margin="0,0,-10,14">
+                <Border CornerRadius="10" Padding="12,10" Margin="0,0,10,0" BorderThickness="1">
+                    <Border.Style><Style TargetType="Border"><Setter Property="BorderBrush" Value="#1AFFFFFF"/><Setter Property="Background" Value="#0AFFFFFF"/>
+                        <Style.Triggers><DataTrigger Binding="{Binding StageA}" Value="True"><Setter Property="BorderBrush" Value="#663DDC84"/></DataTrigger></Style.Triggers></Style></Border.Style>
+                    <StackPanel><TextBlock Text="{loc:T bn.st.1}" Style="{StaticResource Cap}"/><TextBlock Text="{Binding StageAText}" FontSize="12.5" Margin="0,4,0,0" TextWrapping="Wrap"/></StackPanel>
+                </Border>
+                <Border CornerRadius="10" Padding="12,10" Margin="0,0,10,0" BorderThickness="1">
+                    <Border.Style><Style TargetType="Border"><Setter Property="BorderBrush" Value="#1AFFFFFF"/><Setter Property="Background" Value="#0AFFFFFF"/>
+                        <Style.Triggers><DataTrigger Binding="{Binding StageApply}" Value="True"><Setter Property="BorderBrush" Value="#663DDC84"/></DataTrigger></Style.Triggers></Style></Border.Style>
+                    <StackPanel><TextBlock Text="{loc:T bn.st.2}" Style="{StaticResource Cap}"/><TextBlock Text="{loc:T bn.st.2d}" FontSize="12.5" Margin="0,4,0,0" TextWrapping="Wrap"/></StackPanel>
+                </Border>
+                <Border CornerRadius="10" Padding="12,10" Margin="0,0,10,0" BorderThickness="1">
+                    <Border.Style><Style TargetType="Border"><Setter Property="BorderBrush" Value="#1AFFFFFF"/><Setter Property="Background" Value="#0AFFFFFF"/>
+                        <Style.Triggers><DataTrigger Binding="{Binding StageB}" Value="True"><Setter Property="BorderBrush" Value="#663DDC84"/></DataTrigger></Style.Triggers></Style></Border.Style>
+                    <StackPanel><TextBlock Text="{loc:T bn.st.3}" Style="{StaticResource Cap}"/><TextBlock Text="{Binding StageBText}" FontSize="12.5" Margin="0,4,0,0" TextWrapping="Wrap"/></StackPanel>
+                </Border>
+                <Border CornerRadius="10" Padding="12,10" Margin="0,0,10,0" BorderThickness="1">
+                    <Border.Style><Style TargetType="Border"><Setter Property="BorderBrush" Value="#1AFFFFFF"/><Setter Property="Background" Value="#0AFFFFFF"/>
+                        <Style.Triggers><DataTrigger Binding="{Binding StageDecide}" Value="True"><Setter Property="BorderBrush" Value="{StaticResource Go}"/><Setter Property="Background" Value="#1FB583FF"/></DataTrigger></Style.Triggers></Style></Border.Style>
+                    <StackPanel><TextBlock Text="{loc:T bn.st.4}" Style="{StaticResource Cap}"/><TextBlock Text="{loc:T bn.st.4d}" FontSize="12.5" Margin="0,4,0,0" TextWrapping="Wrap"/></StackPanel>
+                </Border>
+            </UniformGrid>
 
             <Border Style="{StaticResource GlassCard}" Padding="18,14" Margin="0,0,0,14" Visibility="{Binding ToolMissing, Converter={StaticResource B2V}}">
                 <TextBlock Text="{loc:T bn.missing}" Foreground="{StaticResource Warn}" FontSize="12.5" TextWrapping="Wrap"/>
@@ -266,7 +373,7 @@
             <Border Style="{StaticResource GlassCard}" Padding="18,16" Margin="0,14,0,0" Visibility="{Binding HasA, Converter={StaticResource B2V}}">
                 <StackPanel>
                     <Grid Margin="0,0,0,8">
-                        <TextBlock Text="{loc:T bn.chart}" Foreground="{StaticResource Fg3}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="11"/>
+                        <TextBlock Text="{loc:T bn.chart}" Style="{StaticResource Cap}"/>
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                             <Rectangle Width="16" Height="3" Fill="{StaticResource Fg3}" VerticalAlignment="Center" Margin="0,0,6,0"/>
                             <TextBlock Text="{loc:T bn.a}" Foreground="{StaticResource Fg2}" FontSize="12" Margin="0,0,14,0"/>
@@ -428,7 +535,7 @@
 
     <DataTemplate DataType="{x:Type vm:PlannedPage}">
         <StackPanel>
-            <TextBlock Text="{Binding Title}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="24"/>
+            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="22"/>
             <TextBlock Text="{Binding Description}" Foreground="{StaticResource Fg2}" Margin="0,4,0,18" TextWrapping="Wrap"/>
             <Border Style="{StaticResource GlassCard}" Padding="18">
                 <TextBlock Text="{Binding Text}" Foreground="{StaticResource Fg2}" TextWrapping="Wrap"/>
@@ -464,7 +571,7 @@
 
     <DataTemplate DataType="{x:Type vm:HardwarePage}">
         <StackPanel>
-            <TextBlock Text="{Binding Title}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="24"/>
+            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="22"/>
             <TextBlock Text="{Binding Description}" Foreground="{StaticResource Fg2}" Margin="0,4,0,14" TextWrapping="Wrap"/>
             <TextBlock Text="{Binding SourceNote}" Foreground="{StaticResource Fg3}" FontFamily="{StaticResource DisplayFont}"
                        FontWeight="SemiBold" FontSize="11" Margin="2,0,0,8"/>
@@ -502,7 +609,7 @@
     <!-- ===== RAM timings (reference) ===== -->
     <DataTemplate DataType="{x:Type vm:RamTimingsPage}">
         <StackPanel>
-            <TextBlock Text="{Binding Title}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="24"/>
+            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="22"/>
             <TextBlock Text="{Binding Caption}" Foreground="{StaticResource Fg2}" Margin="2,10,0,12" TextWrapping="Wrap"/>
 
             <TextBlock Text="{Binding NoDataText}" Foreground="{StaticResource Warn}" TextWrapping="Wrap"
@@ -638,39 +745,46 @@
     </DataTemplate>
 
     <DataTemplate x:Key="ProfileCard" DataType="{x:Type vm:ProfileVm}">
-        <Button Margin="0,0,10,10" Padding="0" HorizontalContentAlignment="Stretch" Cursor="Hand" FocusVisualStyle="{x:Null}"
+        <Button Margin="0,0,8,0" Padding="0" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" Cursor="Hand" FocusVisualStyle="{x:Null}"
                 Command="{Binding DataContext.SelectProfileCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                 CommandParameter="{Binding}">
             <Button.Template>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="Bd" Background="{StaticResource GlassChip}" BorderBrush="{StaticResource GlassEdge}" BorderThickness="1" CornerRadius="14" Padding="14,11">
+                    <Border x:Name="Bd" Background="#0AFFFFFF" BorderBrush="#1AFFFFFF" BorderThickness="1" CornerRadius="12" Padding="12,10">
                         <ContentPresenter/>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource GlassSel}"/>
+                            <Setter TargetName="Bd" Property="Background" Value="#14FFFFFF"/>
                         </Trigger>
                         <DataTrigger Binding="{Binding IsSelected}" Value="True">
-                            <Setter TargetName="Bd" Property="BorderBrush" Value="#C9A2FF"/>
-                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource GlassSelProf}"/>
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource Go}"/>
+                            <Setter TargetName="Bd" Property="Background" Value="#29B583FF"/>
                         </DataTrigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Button.Template>
             <StackPanel>
-                <TextBlock Text="{Binding Name}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="14" Foreground="{StaticResource Fg}"/>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="14" Foreground="{StaticResource Fg}"/>
+                    <Border Style="{StaticResource NewBadge}" Margin="6,0,0,0" Visibility="{Binding IsNew, Converter={StaticResource B2V}}">
+                        <TextBlock Text="NEW" FontFamily="{StaticResource MonoFont}" FontWeight="SemiBold" FontSize="9" Foreground="{StaticResource Ground}"/>
+                    </Border>
+                </StackPanel>
+                <TextBlock Text="{Binding Detail}" Foreground="{StaticResource Go}" FontFamily="{StaticResource MonoFont}" FontSize="11" Margin="0,4,0,0"
+                           TextWrapping="Wrap" Visibility="{Binding HasDetail, Converter={StaticResource B2V}}"/>
                 <TextBlock Text="{Binding Sub}" Foreground="{StaticResource Fg2}" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0"/>
-                <StackPanel Orientation="Horizontal" Margin="0,7,0,0">
-                    <Border Width="16" Height="4" CornerRadius="2" Margin="0,0,4,0">
+                <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                    <Border Width="14" Height="3" CornerRadius="2" Margin="0,0,3,0">
                         <Border.Style><Style TargetType="Border"><Setter Property="Background" Value="{StaticResource Line}"/>
                             <Style.Triggers><DataTrigger Binding="{Binding Dot1}" Value="True"><Setter Property="Background" Value="{StaticResource Ok}"/></DataTrigger></Style.Triggers></Style></Border.Style></Border>
-                    <Border Width="16" Height="4" CornerRadius="2" Margin="0,0,4,0">
+                    <Border Width="14" Height="3" CornerRadius="2" Margin="0,0,3,0">
                         <Border.Style><Style TargetType="Border"><Setter Property="Background" Value="{StaticResource Line}"/>
                             <Style.Triggers><DataTrigger Binding="{Binding Dot2}" Value="True"><Setter Property="Background" Value="{StaticResource Warn}"/></DataTrigger></Style.Triggers></Style></Border.Style></Border>
-                    <Border Width="16" Height="4" CornerRadius="2" Margin="0,0,4,0">
+                    <Border Width="14" Height="3" CornerRadius="2" Margin="0,0,3,0">
                         <Border.Style><Style TargetType="Border"><Setter Property="Background" Value="{StaticResource Line}"/>
                             <Style.Triggers><DataTrigger Binding="{Binding Dot3}" Value="True"><Setter Property="Background" Value="{StaticResource Hot}"/></DataTrigger></Style.Triggers></Style></Border.Style></Border>
-                    <Border Width="16" Height="4" CornerRadius="2">
+                    <Border Width="14" Height="3" CornerRadius="2">
                         <Border.Style><Style TargetType="Border"><Setter Property="Background" Value="{StaticResource Line}"/>
                             <Style.Triggers><DataTrigger Binding="{Binding Dot4}" Value="True"><Setter Property="Background" Value="{StaticResource Stop}"/></DataTrigger></Style.Triggers></Style></Border.Style></Border>
                 </StackPanel>
@@ -680,12 +794,12 @@
 
     <DataTemplate DataType="{x:Type vm:OverviewPage}">
         <StackPanel>
-            <Border Margin="0,0,0,16" Padding="16,12" CornerRadius="16" Background="{StaticResource GlassSelProf}" BorderBrush="#C9A2FF" BorderThickness="1"
+            <Border Margin="0,0,0,14" Padding="16,12" CornerRadius="14" Background="#29B583FF" BorderBrush="#66B583FF" BorderThickness="1"
                     Visibility="{Binding Main.UpdVisible, Converter={StaticResource B2V}}">
                 <Grid>
                     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                     <StackPanel>
-                        <TextBlock Text="{Binding Main.UpdTitle}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="14"/>
+                        <TextBlock Text="{Binding Main.UpdTitle}" FontWeight="SemiBold" FontSize="14"/>
                         <TextBlock Text="{loc:T upn.d}" Foreground="{StaticResource Fg2}" FontSize="12.5" TextWrapping="Wrap" Margin="0,3,0,0"/>
                     </StackPanel>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="14,0,0,0">
@@ -694,153 +808,240 @@
                     </StackPanel>
                 </Grid>
             </Border>
-            <TextBlock Text="{Binding Title}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="24"/>
-            <TextBlock Text="{Binding Intro}" Foreground="{StaticResource Fg2}" Margin="0,4,0,18" MaxWidth="620" HorizontalAlignment="Left" TextWrapping="Wrap"/>
 
-            <!-- live monitoring -->
+            <WrapPanel Margin="0,0,0,14">
+                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="22" VerticalAlignment="Bottom" Margin="0,0,14,0"/>
+                <TextBlock Text="{loc:T ov2.intro}" Foreground="{StaticResource Fg3}" FontSize="13" VerticalAlignment="Bottom" Margin="0,0,0,3"/>
+            </WrapPanel>
+
+            <!-- row 1: system check · measured gain · stability -->
             <Grid>
-                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
-                <ContentControl Content="{Binding Main.CpuCard}" ContentTemplate="{StaticResource MonitorCard}"/>
-                <ContentControl Grid.Column="1" Content="{Binding Main.GpuCard}" ContentTemplate="{StaticResource MonitorCard}"/>
-                <ContentControl Grid.Column="2" Content="{Binding Main.RamCard}" ContentTemplate="{StaticResource MonitorCard}"/>
-            </Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="1.25*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
 
-            <Grid Margin="0,14,0,0">
-                <Grid.ColumnDefinitions><ColumnDefinition Width="7*"/><ColumnDefinition Width="5*"/></Grid.ColumnDefinitions>
-
-                <Border Style="{StaticResource GlassCard}" Padding="18,16" Margin="0,0,14,0">
+                <Border Style="{StaticResource GlassCard}" Padding="16,14" Margin="0,0,12,0">
                     <StackPanel>
-                        <Grid Margin="0,0,0,12">
-                            <TextBlock Text="{loc:T prof}" Foreground="{StaticResource Fg3}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="11" VerticalAlignment="Center"/>
-                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,10,0">
-                                <Button Style="{StaticResource SmallBtn}" Content="{loc:T pf.imp}" ToolTip="{loc:T pf.imp.tip}" Command="{Binding Main.ImportProfileCommand}" Margin="0,0,8,0"/>
-                                <Button Style="{StaticResource SmallBtn}" Content="{loc:T pf.exp}" ToolTip="{loc:T pf.exp.tip}" Command="{Binding Main.ExportProfileCommand}"/>
-                            </StackPanel>
+                        <Grid>
+                            <TextBlock Text="{loc:T ov2.check}" Style="{StaticResource Cap}"/>
+                            <TextBlock HorizontalAlignment="Right" Foreground="{StaticResource Fg3}" FontFamily="{StaticResource MonoFont}" FontSize="11">
+                                <Run Text="{loc:T ov2.findings}"/> <Run Text="{Binding Hints.Count, Mode=OneWay}"/>
+                            </TextBlock>
                         </Grid>
-                        <UniformGrid Columns="2">
-                            <ContentControl Content="{Binding Main.Profiles[0]}" ContentTemplate="{StaticResource ProfileCard}"/>
-                            <ContentControl Content="{Binding Main.Profiles[1]}" ContentTemplate="{StaticResource ProfileCard}"/>
-                            <ContentControl Content="{Binding Main.Profiles[2]}" ContentTemplate="{StaticResource ProfileCard}"/>
-                            <ContentControl Content="{Binding Main.Profiles[3]}" ContentTemplate="{StaticResource ProfileCard}"/>
-                        </UniformGrid>
+                        <Grid Margin="0,8,0,8">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="{Binding Main.Readiness}" Foreground="{Binding Main.ReadinessBrush}" FontFamily="{StaticResource DisplayFont}"
+                                       FontWeight="Bold" FontSize="40" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                            <TextBlock Grid.Column="1" Text="{loc:T ov2.score}" Foreground="{StaticResource Fg2}" FontSize="12.5" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                        </Grid>
+                        <ItemsControl ItemsSource="{Binding Hints}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:HintVm}">
+                                    <Grid Margin="0,0,0,7">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <Ellipse Width="7" Height="7" Fill="{StaticResource Warn}" VerticalAlignment="Top" Margin="0,6,9,0"/>
+                                        <TextBlock Grid.Column="1" Text="{Binding Text}" Foreground="{StaticResource Fg2}" FontSize="12.5" TextWrapping="Wrap"/>
+                                        <Button Grid.Column="2" Style="{StaticResource FixBtn}" Content="{Binding ActionText}" Command="{Binding ActionCommand}" Margin="8,0,0,0"
+                                                VerticalAlignment="Top" Visibility="{Binding HasAction, Converter={StaticResource B2V}}"/>
+                                        <Button Grid.Column="3" Style="{StaticResource FixBtn}" Content="✕" Command="{Binding CloseCommand}" Margin="6,0,0,0" VerticalAlignment="Top"/>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <StackPanel Orientation="Horizontal">
+                            <StackPanel.Style>
+                                <Style TargetType="StackPanel">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                    <Style.Triggers><DataTrigger Binding="{Binding Hints.Count}" Value="0"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
+                                </Style>
+                            </StackPanel.Style>
+                            <Ellipse Width="7" Height="7" Fill="{StaticResource Ok}" VerticalAlignment="Center" Margin="0,0,9,0"/>
+                            <TextBlock Text="{loc:T ov2.none}" Foreground="{StaticResource Fg2}" FontSize="12.5"/>
+                        </StackPanel>
+                        <Button Style="{StaticResource Btn}" Content="{loc:T ai_pick}" Command="{Binding Main.AiPickCommand}" IsEnabled="{Binding Main.NotBusy}"
+                                HorizontalAlignment="Left" Padding="12,6" FontSize="12.5" Margin="0,8,0,0"/>
                     </StackPanel>
                 </Border>
 
-                <Border Grid.Column="1" Style="{StaticResource GlassCard}" Padding="18,16">
+                <Border Grid.Column="1" Style="{StaticResource GlassCard}" Padding="16,14" Margin="0,0,12,0">
                     <StackPanel>
-                        <TextBlock Text="{loc:T eff}" Foreground="{StaticResource Fg3}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="11" Margin="0,0,0,12"/>
-                        <TextBlock Text="{Binding Main.GainText}" Foreground="{StaticResource Go}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="36"/>
-                        <TextBlock Text="{Binding Main.GainCaption}" Foreground="{StaticResource Fg2}" FontSize="12.5" TextWrapping="Wrap" Margin="0,6,0,0"/>
-                        <Grid Margin="0,20,0,8" Height="20">
-                            <Border Height="10" CornerRadius="5" Background="{StaticResource Ramp}"/>
-                            <Grid Height="20">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="{Binding Main.RiskLeft}"/>
-                                    <ColumnDefinition Width="{Binding Main.RiskRight}"/>
-                                </Grid.ColumnDefinitions>
-                                <Border Width="4" Height="20" CornerRadius="2" Background="{StaticResource Fg}" HorizontalAlignment="Right" Margin="0,0,-2,0"/>
+                        <Grid>
+                            <TextBlock Text="{loc:T ov2.gain}" Style="{StaticResource Cap}"/>
+                            <Button Style="{StaticResource FixBtn}" Content="{loc:T ov2.details}" Command="{Binding Main.OpenBenchCommand}" HorizontalAlignment="Right"/>
+                        </Grid>
+                        <StackPanel Visibility="{Binding Main.HasMeasured, Converter={StaticResource B2V}}" Margin="0,8,0,0">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{Binding Main.MeasuredAvg}" Foreground="{StaticResource Ok}" FontFamily="{StaticResource DisplayFont}" FontWeight="Bold" FontSize="32"/>
+                                <TextBlock Text="{loc:T ov2.avg}" Foreground="{StaticResource Fg2}" FontSize="12.5" VerticalAlignment="Bottom" Margin="8,0,0,7"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{Binding Main.MeasuredLow}" Foreground="{StaticResource Ok}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="20"/>
+                                <TextBlock Text="{loc:T ov2.low}" Foreground="{StaticResource Fg2}" FontSize="12.5" VerticalAlignment="Bottom" Margin="8,0,0,3"/>
+                            </StackPanel>
+                            <TextBlock Text="{Binding Main.MeasuredLine}" Foreground="{StaticResource Fg3}" FontFamily="{StaticResource MonoFont}" FontSize="11" Margin="0,8,0,0" TextWrapping="Wrap"/>
+                        </StackPanel>
+                        <StackPanel Visibility="{Binding Main.NoMeasured, Converter={StaticResource B2V}}" Margin="0,8,0,0">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{Binding Main.GainText}" Foreground="{StaticResource Go}" FontFamily="{StaticResource DisplayFont}" FontWeight="Bold" FontSize="30"/>
+                                <TextBlock Text="{loc:T ov2.est}" Foreground="{StaticResource Fg3}" FontSize="12" VerticalAlignment="Bottom" Margin="8,0,0,6"/>
+                            </StackPanel>
+                            <TextBlock Text="{loc:T ov2.estnote}" Foreground="{StaticResource Fg2}" FontSize="12.5" TextWrapping="Wrap" Margin="0,6,0,10"/>
+                            <Button Style="{StaticResource Btn}" Content="{loc:T ov2.measure}" Command="{Binding Main.OpenBenchCommand}" HorizontalAlignment="Left" Padding="12,6" FontSize="12.5"/>
+                        </StackPanel>
+                        <Grid Margin="0,14,0,0">
+                            <TextBlock Text="{loc:T ov.risk}" Foreground="{StaticResource Fg2}" FontSize="12.5"/>
+                            <TextBlock Text="{Binding Main.RiskWord}" Foreground="{Binding Main.RiskBrush}" FontWeight="SemiBold" FontSize="13" HorizontalAlignment="Right"/>
+                        </Grid>
+                        <Grid Margin="0,6,0,0" Height="12">
+                            <Border Height="6" CornerRadius="3" Background="{StaticResource Ramp}" Opacity="0.85"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="{Binding Main.RiskLeft}"/><ColumnDefinition Width="{Binding Main.RiskRight}"/></Grid.ColumnDefinitions>
+                                <Border Width="3" Height="12" CornerRadius="1.5" Background="{StaticResource Fg}" HorizontalAlignment="Right" Margin="0,0,-1.5,0"/>
                             </Grid>
                         </Grid>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="2" Style="{StaticResource GlassCard}" Padding="16,14">
+                    <StackPanel>
                         <Grid>
-                            <TextBlock Text="{loc:T ov.safe}" Foreground="{StaticResource Fg3}" FontFamily="{StaticResource BodyFont}" FontSize="12" FontWeight="Medium"/>
-                            <TextBlock Text="{loc:T ov.limit}" Foreground="{StaticResource Fg3}" FontFamily="{StaticResource BodyFont}" FontSize="12" FontWeight="Medium" HorizontalAlignment="Right"/>
+                            <TextBlock Text="{loc:T ov2.watch}" Style="{StaticResource Cap}"/>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                <Ellipse Width="7" Height="7" Fill="{Binding Main.StableBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                <TextBlock Text="{Binding Main.StableText}" Foreground="{Binding Main.StableBrush}" FontSize="12.5"/>
+                            </StackPanel>
                         </Grid>
-                        <Grid Margin="0,16,0,0">
-                            <TextBlock Text="{loc:T ov.risk}" Foreground="{StaticResource Fg2}" FontSize="13"/>
-                            <TextBlock Text="{Binding Main.RiskWord}" Foreground="{Binding Main.RiskBrush}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="14" HorizontalAlignment="Right"/>
+                        <Grid Margin="0,10,0,0">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+                            <TextBlock Text="{loc:T ov2.whea}" Foreground="{StaticResource Fg2}" FontSize="12.5" Margin="0,0,0,6"/>
+                            <TextBlock Grid.Column="1" Text="{Binding Main.EvWhea}" FontFamily="{StaticResource MonoFont}" FontSize="12.5"/>
+                            <TextBlock Grid.Row="1" Text="{loc:T ov2.tdr}" Foreground="{StaticResource Fg2}" FontSize="12.5" Margin="0,0,0,6"/>
+                            <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Main.EvTdr}" FontFamily="{StaticResource MonoFont}" FontSize="12.5"/>
+                            <TextBlock Grid.Row="2" Text="{loc:T ov2.restart}" Foreground="{StaticResource Fg2}" FontSize="12.5" Margin="0,0,0,6"/>
+                            <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Main.EvRestart}" FontFamily="{StaticResource MonoFont}" FontSize="12.5"/>
+                            <TextBlock Grid.Row="3" Text="{Binding Main.CpuTempLine}" Foreground="{StaticResource Fg2}" FontSize="12.5" Margin="0,0,0,6" TextWrapping="Wrap"/>
+                            <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding Main.CpuMargin}" Foreground="{StaticResource Ok}" FontFamily="{StaticResource MonoFont}" FontSize="12.5"/>
+                            <TextBlock Grid.Row="4" Text="{Binding Main.GpuTempLine}" Foreground="{StaticResource Fg2}" FontSize="12.5" TextWrapping="Wrap"/>
+                            <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding Main.GpuMargin}" Foreground="{StaticResource Ok}" FontFamily="{StaticResource MonoFont}" FontSize="12.5"/>
                         </Grid>
+                        <TextBlock Text="{loc:T ov2.rollnote}" Foreground="{StaticResource Fg3}" FontSize="11.5" TextWrapping="Wrap" Margin="0,10,0,0"/>
                     </StackPanel>
                 </Border>
             </Grid>
 
-            <!-- quiet hints from Corvi: shown only when there is something worth saying -->
-            <Border Margin="0,14,0,0" Padding="18,16">
-                <Border.Style>
-                    <Style TargetType="Border" BasedOn="{StaticResource GlassCard}">
-                        <Style.Triggers>
-                            <DataTrigger Binding="{Binding Hints.Count}" Value="0"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
-                        </Style.Triggers>
-                    </Style>
-                </Border.Style>
+            <!-- profiles -->
+            <Border Style="{StaticResource GlassCard}" Padding="16,14" Margin="0,12,0,0">
                 <StackPanel>
-                    <TextBlock Text="{loc:T ai.h.t}" Foreground="{StaticResource Fg3}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="11" Margin="0,0,0,8"/>
-                    <ItemsControl ItemsSource="{Binding Hints}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Grid Margin="0,0,0,8">
-                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                                    <TextBlock Text="{Binding Text}" Foreground="{StaticResource Fg2}" FontSize="12.5" TextWrapping="Wrap" VerticalAlignment="Center"/>
-                                    <Button Grid.Column="1" Style="{StaticResource GhostBtn}" Content="{Binding ActionText}" Command="{Binding ActionCommand}" Padding="10,5" FontSize="12" Margin="12,0,0,0"
-                                            Visibility="{Binding HasAction, Converter={StaticResource B2V}}"/>
-                                    <Button Grid.Column="2" Style="{StaticResource GhostBtn}" Content="✕" Command="{Binding CloseCommand}" Padding="8,3" FontSize="12" Margin="6,0,0,0"/>
-                                </Grid>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </StackPanel>
-            </Border>
-
-            <!-- AI advisor (stage 7) -->
-            <Border Margin="0,14,0,0" Style="{StaticResource GlassCard}" Padding="18,16">
-                <StackPanel>
-                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                        <TextBlock Text="{loc:T ai_t}" Foreground="{StaticResource Fg3}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="11" VerticalAlignment="Center"/>
-                    </StackPanel>
-                    <TextBlock Text="{Binding Main.AiLine}" Foreground="{StaticResource Fg2}" FontSize="12.5" TextWrapping="Wrap" Margin="0,0,0,12"/>
-                    <StackPanel Orientation="Horizontal">
-                        <Button Style="{StaticResource PrimaryBtn}" Content="{loc:T ai_pick}" Command="{Binding Main.AiPickCommand}" IsEnabled="{Binding Main.NotBusy}" Margin="0,0,10,0"/>
-                        <Button Style="{StaticResource GhostBtn}" Content="{loc:T ai_ask}" Command="{Binding Main.AiToggleCommand}"/>
-                    </StackPanel>
-                </StackPanel>
-            </Border>
-
-            <!-- protection (TZ 7.1) -->
-            <Border Margin="0,14,0,0" Style="{StaticResource GlassCard}" Padding="18,16">
-                <StackPanel>
-                    <TextBlock Text="{loc:T guard}" Foreground="{StaticResource Fg3}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="11" Margin="0,0,0,4"/>
-                    <ItemsControl ItemsSource="{Binding Main.GuardTweaks}"/>
-                    <TextBlock Text="{Binding Main.WatchdogText}" Foreground="{StaticResource Fg3}" FontSize="12" TextWrapping="Wrap" Margin="2,8,0,0"/>
-                </StackPanel>
-            </Border>
-
-            <!-- backup of original settings (TZ 13) -->
-            <Border Margin="0,14,0,0" Style="{StaticResource GlassCard}" Padding="18,16">
-                <StackPanel>
-                    <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
-                        <TextBlock Text="{loc:T bk_t}" Foreground="{StaticResource Fg3}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="11" VerticalAlignment="Center"/>
-                    </StackPanel>
-                    <TextBlock Text="{loc:T bk_d}" Foreground="{StaticResource Fg2}" FontSize="12.5" TextWrapping="Wrap"/>
-
-                    <StackPanel Margin="0,12,0,0" Visibility="{Binding Main.BkExists, Converter={StaticResource B2V}}">
+                    <Grid Margin="0,0,0,10">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="{loc:T bk_when}" Foreground="{StaticResource Fg3}" FontSize="12.5" Margin="0,0,8,0"/>
-                            <TextBlock Text="{Binding Main.BkWhen}" FontFamily="{StaticResource MonoFont}" FontSize="12.5"/>
+                            <TextBlock Text="{loc:T prof}" Style="{StaticResource Cap}" Margin="0,0,12,0"/>
+                            <TextBlock Text="{loc:T ov2.profnote}" Foreground="{StaticResource Fg3}" FontSize="12" VerticalAlignment="Center"/>
                         </StackPanel>
-                        <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
-                            <TextBlock Text="{loc:T bk_file}" Foreground="{StaticResource Fg3}" FontSize="12.5" Margin="0,0,8,0"/>
-                            <TextBlock Text="{Binding Main.BkFile}" FontFamily="{StaticResource MonoFont}" FontSize="12" Foreground="{StaticResource Fg2}"/>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Button Style="{StaticResource SmallBtn}" Content="{loc:T pf.imp}" ToolTip="{loc:T pf.imp.tip}" Command="{Binding Main.ImportProfileCommand}" Margin="0,0,8,0"/>
+                            <Button Style="{StaticResource SmallBtn}" Content="{loc:T pf.exp}" ToolTip="{loc:T pf.exp.tip}" Command="{Binding Main.ExportProfileCommand}"/>
                         </StackPanel>
-                    </StackPanel>
-                    <TextBlock Text="{loc:T bk_none}" Foreground="{StaticResource Fg2}" FontSize="12.5" TextWrapping="Wrap" Margin="0,12,0,0"
-                               Visibility="{Binding Main.BkMissing, Converter={StaticResource B2V}}"/>
+                    </Grid>
+                    <UniformGrid Columns="5" Margin="0,0,-8,0">
+                        <ContentControl Content="{Binding Main.Profiles[0]}" ContentTemplate="{StaticResource ProfileCard}"/>
+                        <ContentControl Content="{Binding Main.Profiles[1]}" ContentTemplate="{StaticResource ProfileCard}"/>
+                        <ContentControl Content="{Binding Main.Profiles[2]}" ContentTemplate="{StaticResource ProfileCard}"/>
+                        <ContentControl Content="{Binding Main.Profiles[3]}" ContentTemplate="{StaticResource ProfileCard}"/>
+                        <ContentControl Content="{Binding Main.Profiles[4]}" ContentTemplate="{StaticResource ProfileCard}"/>
+                    </UniformGrid>
+                </StackPanel>
+            </Border>
 
-                    <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
-                        <Button Style="{StaticResource PrimaryBtn}" Content="{loc:T bk_rest}" Command="{Binding Main.BackupRestoreCommand}" Margin="0,0,10,0"
-                                Visibility="{Binding Main.BkExists, Converter={StaticResource B2V}}" IsEnabled="{Binding Main.NotBusy}"/>
-                        <Button Style="{StaticResource GhostBtn}" Content="{loc:T bk_open}" Command="{Binding Main.BackupOpenCommand}" Margin="0,0,10,0"/>
-                        <Button Style="{StaticResource GhostBtn}" Content="{loc:T bk_new}" Command="{Binding Main.BackupNewCommand}" Margin="0,0,10,0" IsEnabled="{Binding Main.NotBusy}"/>
-                        <Button Style="{StaticResource GhostBtn}" Content="{Binding Main.BkDelText}" Command="{Binding Main.BackupDeleteCommand}"
-                                Visibility="{Binding Main.BkExists, Converter={StaticResource B2V}}"/>
+            <!-- live strip + what limits the GPU -->
+            <Border Style="{StaticResource GlassCard}" Padding="16,14" Margin="0,12,0,0">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Margin="0,0,28,0">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="CPU" Style="{StaticResource Cap}" Margin="0,0,6,0"/>
+                            <Border Style="{StaticResource NewBadge}" Background="#29FFFFFF" Visibility="{Binding Main.CpuCard.IsDemo, Converter={StaticResource B2V}}">
+                                <TextBlock Text="{Binding Main.CpuCard.DemoTag}" FontSize="9.5" Foreground="{StaticResource Fg3}"/>
+                            </Border>
+                        </StackPanel>
+                        <TextBlock FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="26"><Run Text="{Binding Main.CpuCard.Value, Mode=OneWay}"/><Run Text="°" Foreground="{StaticResource Fg3}"/></TextBlock>
+                        <TextBlock Text="{Binding Main.LiveCpu}" Foreground="{StaticResource Fg3}" FontFamily="{StaticResource MonoFont}" FontSize="11"/>
                     </StackPanel>
-                </StackPanel>
+                    <StackPanel Grid.Column="1" Margin="0,0,28,0">
+                        <TextBlock Text="GPU" Style="{StaticResource Cap}"/>
+                        <TextBlock FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="26"><Run Text="{Binding Main.GpuCard.Value, Mode=OneWay}"/><Run Text="°" Foreground="{StaticResource Fg3}"/></TextBlock>
+                        <TextBlock Text="{Binding Main.LiveGpu}" Foreground="{StaticResource Fg3}" FontFamily="{StaticResource MonoFont}" FontSize="11"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Margin="0,0,28,0">
+                        <TextBlock Text="RAM" Style="{StaticResource Cap}"/>
+                        <TextBlock Text="{Binding Main.RamCard.Value}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="26"/>
+                        <TextBlock Text="{Binding Main.LiveRam}" Foreground="{StaticResource Fg3}" FontFamily="{StaticResource MonoFont}" FontSize="11"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="3" VerticalAlignment="Center" Visibility="{Binding Main.HasGpu, Converter={StaticResource B2V}}">
+                        <TextBlock Text="{loc:T ov2.limits}" Style="{StaticResource Cap}" Margin="0,0,0,8"/>
+                        <Border CornerRadius="4" ClipToBounds="True" Height="8" Background="#14FFFFFF" Visibility="{Binding Main.Gpu.HasHistory, Converter={StaticResource B2V}}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="{Binding Main.Gpu.PowerCol}"/><ColumnDefinition Width="{Binding Main.Gpu.ThermalCol}"/>
+                                    <ColumnDefinition Width="{Binding Main.Gpu.VoltageCol}"/><ColumnDefinition Width="{Binding Main.Gpu.OtherCol}"/>
+                                </Grid.ColumnDefinitions>
+                                <Border Background="{StaticResource Warn}"/>
+                                <Border Grid.Column="1" Background="{StaticResource Hot}"/>
+                                <Border Grid.Column="2" Background="{StaticResource Ok}"/>
+                                <Border Grid.Column="3" Background="#33FFFFFF"/>
+                            </Grid>
+                        </Border>
+                        <WrapPanel Margin="0,8,0,0" Visibility="{Binding Main.Gpu.HasHistory, Converter={StaticResource B2V}}">
+                            <StackPanel Orientation="Horizontal" Margin="0,0,14,0"><Ellipse Width="7" Height="7" Fill="{StaticResource Warn}" Margin="0,0,6,0" VerticalAlignment="Center"/><TextBlock Text="{Binding Main.Gpu.PowerShare}" Foreground="{StaticResource Fg2}" FontSize="12"/></StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,14,0"><Ellipse Width="7" Height="7" Fill="{StaticResource Hot}" Margin="0,0,6,0" VerticalAlignment="Center"/><TextBlock Text="{Binding Main.Gpu.ThermalShare}" Foreground="{StaticResource Fg2}" FontSize="12"/></StackPanel>
+                            <StackPanel Orientation="Horizontal"><Ellipse Width="7" Height="7" Fill="{StaticResource Ok}" Margin="0,0,6,0" VerticalAlignment="Center"/><TextBlock Text="{Binding Main.Gpu.VoltageShare}" Foreground="{StaticResource Fg2}" FontSize="12"/></StackPanel>
+                        </WrapPanel>
+                        <TextBlock Text="{Binding Main.Gpu.HistoryHint}" Foreground="{StaticResource Go}" FontSize="12" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                    </StackPanel>
+                </Grid>
             </Border>
-            <Border Style="{StaticResource GlassCard}" Padding="18,14" Margin="0,12,0,0" Visibility="{Binding Main.CanUninstall, Converter={StaticResource B2V}}">
-                <StackPanel>
-                    <TextBlock Text="{loc:T un_t}" Foreground="{StaticResource Fg3}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="11" Margin="0,0,0,6"/>
-                    <TextBlock Text="{loc:T un_d}" Foreground="{StaticResource Fg2}" FontSize="12.5" TextWrapping="Wrap"/>
-                    <Button Style="{StaticResource GhostBtn}" Content="{loc:T un_b}" Command="{Binding Main.UninstallAppCommand}" HorizontalAlignment="Left" Margin="0,12,0,0"/>
-                </StackPanel>
-            </Border>
+
+            <!-- protection, then backup + uninstall -->
+            <Border Style="{StaticResource GlassCard}" Padding="16,14" Margin="0,12,0,0">
+                    <StackPanel>
+                        <TextBlock Text="{loc:T guard}" Style="{StaticResource Cap}" Margin="0,0,0,4"/>
+                        <ItemsControl ItemsSource="{Binding Main.GuardTweaks}" Margin="-18,0,-18,0"/>
+                        <TextBlock Text="{Binding Main.WatchdogText}" Foreground="{StaticResource Fg3}" FontSize="12" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                    </StackPanel>
+                </Border>
+            <Grid Margin="0,12,0,0">
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+                    <Border Style="{StaticResource GlassCard}" Padding="16,14" Margin="0,0,12,0">
+                        <StackPanel>
+                            <TextBlock Text="{loc:T bk_t}" Style="{StaticResource Cap}" Margin="0,0,0,6"/>
+                            <TextBlock Text="{loc:T bk_d}" Foreground="{StaticResource Fg2}" FontSize="12.5" TextWrapping="Wrap"/>
+                            <StackPanel Margin="0,10,0,0" Visibility="{Binding Main.BkExists, Converter={StaticResource B2V}}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{loc:T bk_when}" Foreground="{StaticResource Fg3}" FontSize="12.5" Margin="0,0,8,0"/>
+                                    <TextBlock Text="{Binding Main.BkWhen}" FontFamily="{StaticResource MonoFont}" FontSize="12.5"/>
+                                </StackPanel>
+                                <TextBlock Text="{Binding Main.BkFile}" FontFamily="{StaticResource MonoFont}" FontSize="11.5" Foreground="{StaticResource Fg3}" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                            </StackPanel>
+                            <TextBlock Text="{loc:T bk_none}" Foreground="{StaticResource Fg2}" FontSize="12.5" TextWrapping="Wrap" Margin="0,10,0,0"
+                                       Visibility="{Binding Main.BkMissing, Converter={StaticResource B2V}}"/>
+                            <WrapPanel Margin="0,12,0,0">
+                                <Button Style="{StaticResource PrimaryBtn}" Content="{loc:T bk_rest}" Command="{Binding Main.BackupRestoreCommand}" Margin="0,0,8,8"
+                                        Visibility="{Binding Main.BkExists, Converter={StaticResource B2V}}" IsEnabled="{Binding Main.NotBusy}"/>
+                                <Button Style="{StaticResource GhostBtn}" Content="{loc:T bk_open}" Command="{Binding Main.BackupOpenCommand}" Margin="0,0,8,8"/>
+                                <Button Style="{StaticResource GhostBtn}" Content="{loc:T bk_new}" Command="{Binding Main.BackupNewCommand}" Margin="0,0,8,8" IsEnabled="{Binding Main.NotBusy}"/>
+                                <Button Style="{StaticResource GhostBtn}" Content="{Binding Main.BkDelText}" Command="{Binding Main.BackupDeleteCommand}" Margin="0,0,8,8"
+                                        Visibility="{Binding Main.BkExists, Converter={StaticResource B2V}}"/>
+                            </WrapPanel>
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Column="1" Style="{StaticResource GlassCard}" Padding="16,14" Visibility="{Binding Main.CanUninstall, Converter={StaticResource B2V}}">
+                        <StackPanel>
+                            <TextBlock Text="{loc:T un_t}" Style="{StaticResource Cap}" Margin="0,0,0,6"/>
+                            <TextBlock Text="{loc:T un_d}" Foreground="{StaticResource Fg2}" FontSize="12.5" TextWrapping="Wrap"/>
+                            <Button Style="{StaticResource GhostBtn}" Content="{loc:T un_b}" Command="{Binding Main.UninstallAppCommand}" HorizontalAlignment="Left" Margin="0,10,0,0"/>
+                        </StackPanel>
+                    </Border>
+            </Grid>
         </StackPanel>
     </DataTemplate>
 

@@ -890,4 +890,67 @@
   <data name="bn.metric" xml:space="preserve"><value>Показник</value></data>
   <data name="bn.keep" xml:space="preserve"><value>Залишити зміни</value></data>
   <data name="bn.back" xml:space="preserve"><value>Скасувати останнє</value></data>
+  <data name="hist.btn" xml:space="preserve"><value>Історія</value></data>
+  <data name="pd.preview" xml:space="preserve"><value>Перегляд</value></data>
+  <data name="pd.title" xml:space="preserve"><value>ЗМІНИ, ЩО ОЧІКУЮТЬ</value></data>
+  <data name="pd.needsreboot" xml:space="preserve"><value>набуде чинності після перезавантаження</value></data>
+  <data name="pd.reboot" xml:space="preserve"><value>перезавантаження потрібне для {0}</value></data>
+  <data name="pd.risk" xml:space="preserve"><value>ризик:</value></data>
+  <data name="ab.btn" xml:space="preserve"><value>Застосувати й заміряти</value></data>
+  <data name="ab.tip" xml:space="preserve"><value>Заміряє FPS з поточними налаштуваннями, застосовує зміни й заміряє знову в тій самій сцені</value></data>
+  <data name="ab.red" xml:space="preserve"><value>Частина змін у червоній зоні: спершу підтвердьте їх кнопкою «Застосувати».</value></data>
+  <data name="ab.nogame" xml:space="preserve"><value>Спершу запустіть гру: замір вимірює запущену гру.</value></data>
+  <data name="wd.st.off" xml:space="preserve"><value>Сторож вимкнений</value></data>
+  <data name="wd.st.rolled" xml:space="preserve"><value>Відкат о {0}</value></data>
+  <data name="wd.st.armed" xml:space="preserve"><value>Сторож на варті</value></data>
+  <data name="wd.st.idle" xml:space="preserve"><value>Сторож увімкнений</value></data>
+  <data name="ov2.intro" xml:space="preserve"><value>Перевірено за вашим залізом, потім виміряно.</value></data>
+  <data name="ov2.check" xml:space="preserve"><value>ПЕРЕВІРКА СИСТЕМИ</value></data>
+  <data name="ov2.findings" xml:space="preserve"><value>знахідок:</value></data>
+  <data name="ov2.score" xml:space="preserve"><value>Готовність: яка частина того, що допомагає іграм, уже налаштована на цьому ПК.</value></data>
+  <data name="ov2.none" xml:space="preserve"><value>Зараз виправляти нічого.</value></data>
+  <data name="ov2.gain" xml:space="preserve"><value>ВИМІРЯНИЙ ПРИРІСТ</value></data>
+  <data name="ov2.details" xml:space="preserve"><value>Докладніше</value></data>
+  <data name="ov2.avg" xml:space="preserve"><value>середній FPS</value></data>
+  <data name="ov2.low" xml:space="preserve"><value>1% low FPS</value></data>
+  <data name="ov2.est" xml:space="preserve"><value>оцінка</value></data>
+  <data name="ov2.estnote" xml:space="preserve"><value>Розраховано за ввімкненими налаштуваннями. Заміряйте до і після, щоб побачити реальне число для своєї гри.</value></data>
+  <data name="ov2.measure" xml:space="preserve"><value>Заміряти FPS</value></data>
+  <data name="ov2.watch" xml:space="preserve"><value>СТАБІЛЬНІСТЬ</value></data>
+  <data name="ov2.stable" xml:space="preserve"><value>Стабільно</value></data>
+  <data name="ov2.events" xml:space="preserve"><value>Є події</value></data>
+  <data name="ov2.whea" xml:space="preserve"><value>Апаратні помилки WHEA</value></data>
+  <data name="ov2.tdr" xml:space="preserve"><value>Скидання відеодрайвера</value></data>
+  <data name="ov2.restart" xml:space="preserve"><value>Неочікувані перезавантаження</value></data>
+  <data name="ov2.cpuof" xml:space="preserve"><value>CPU {0} °C із Tjmax {1} °C</value></data>
+  <data name="ov2.cpuna" xml:space="preserve"><value>Температура CPU недоступна</value></data>
+  <data name="ov2.hotof" xml:space="preserve"><value>Гаряча точка GPU {0} °C із {1} °C</value></data>
+  <data name="ov2.gpuof" xml:space="preserve"><value>GPU {0} °C із {1} °C</value></data>
+  <data name="ov2.gpuna" xml:space="preserve"><value>Температура GPU недоступна</value></data>
+  <data name="ov2.rollnote" xml:space="preserve"><value>Рахується від останнього застосування. Відкат скасовує лише той розгін, що спричинив проблему.</value></data>
+  <data name="ov2.profnote" xml:space="preserve"><value>Значення GPU беруться із запису вашої карти в базі, а не як частка загального повзунка.</value></data>
+  <data name="ov2.limits" xml:space="preserve"><value>ЩО ОБМЕЖУЄ GPU ПІД НАВАНТАЖЕННЯМ</value></data>
+  <data name="prof.quiet.name" xml:space="preserve"><value>Тихо й прохолодно</value></data>
+  <data name="prof.quiet.sub" xml:space="preserve"><value>Безпечні налаштування плюс ліміт частоти GPU: майже той самий FPS, менше нагріву й шуму</value></data>
+  <data name="cpu.x3d.t" xml:space="preserve"><value>ПАРКУВАННЯ ЯДЕР · СХЕМА ЖИВЛЕННЯ</value></data>
+  <data name="cpu.x3d.lock" xml:space="preserve"><value>Заблоковано на цьому CPU</value></data>
+  <data name="cpu.guard" xml:space="preserve"><value>ТЕПЛОВИЙ ЗАХИСТ</value></data>
+  <data name="cpu.guard.src" xml:space="preserve"><value>для кожного компонента, з бази CPU / GPU</value></data>
+  <data name="cpu.gl.cpu" xml:space="preserve"><value>Відкат CPU вище</value></data>
+  <data name="cpu.gl.gpu" xml:space="preserve"><value>Відкат ядра GPU вище</value></data>
+  <data name="cpu.gl.hot" xml:space="preserve"><value>Відкат гарячої точки GPU вище</value></data>
+  <data name="cpu.gl.what" xml:space="preserve"><value>Що відкочується</value></data>
+  <data name="cpu.gl.whatv" xml:space="preserve"><value>лише розгін, починаючи з останнього</value></data>
+  <data name="gt.sc.pass" xml:space="preserve"><value>пройдено</value></data>
+  <data name="gt.sc.fail" xml:space="preserve"><value>скидання драйвера, зупинено</value></data>
+  <data name="bn.st.1" xml:space="preserve"><value>1 · ЗАМІР A</value></data>
+  <data name="bn.st.2" xml:space="preserve"><value>2 · ЗАСТОСУВАТИ</value></data>
+  <data name="bn.st.2d" xml:space="preserve"><value>зміни, які хочете перевірити</value></data>
+  <data name="bn.st.3" xml:space="preserve"><value>3 · ЗАМІР B</value></data>
+  <data name="bn.st.4" xml:space="preserve"><value>4 · ВИРІШИТИ</value></data>
+  <data name="bn.st.4d" xml:space="preserve"><value>залишити або скасувати одним натисканням</value></data>
+  <data name="bn.st.a0" xml:space="preserve"><value>поточні налаштування</value></data>
+  <data name="bn.st.a1" xml:space="preserve"><value>{0} с · {1:0} FPS</value></data>
+  <data name="bn.st.b0" xml:space="preserve"><value>та сама сцена</value></data>
+  <data name="bn.applying" xml:space="preserve"><value>Застосовую зміни…</value></data>
 </root>

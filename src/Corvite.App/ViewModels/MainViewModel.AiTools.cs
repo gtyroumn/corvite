@@ -177,7 +177,7 @@ public partial class MainViewModel
 
         void Add(string id, string text, string? action, Action? run)
         {
-            if (hidden.Contains(id) || res.Count >= 3) return;
+            if ((hidden.Contains(id) && id != "tweaks_off") || res.Count >= 5) return;
             res.Add(new HintVm(id, text, action, run, () =>
             {
                 hidden.Add(id);

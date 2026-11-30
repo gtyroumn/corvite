@@ -51,8 +51,19 @@ public class PresetTests
         foreach (var pr in ProfileEngine.ProfileIds)
         {
             var v = ProfileEngine.Preset(pr, PlatformKind.Pc)["prio"];
-            Assert.InRange(v, 0, 2);
+            if (!double.IsNaN(v)) Assert.InRange(v, 0, 2);   // NaN = keep the machine's own value
         }
+    }
+
+    [Fact]
+    public void Quiet_profile_caps_the_clock_and_never_raises_power()
+    {
+        var name = "NVIDIA GeForce RTX 4070";
+        var q = ProfileEngine.Preset("quiet", PlatformKind.Pc, name);
+        Assert.Equal(15, q["gcap"]);
+        Assert.True(double.IsNaN(q["gpow"]));
+        Assert.True(double.IsNaN(q["gmem"]));
+        Assert.Equal(GpuGuide.NvidiaSteps(GpuDb.Detect(name)!).Core[0], q["gcore"]);
     }
 
     [Fact]

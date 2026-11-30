@@ -59,18 +59,24 @@ public sealed class TweakVm : ObservableObject
     public Brush ChipBrush => !IsEnabled ? Palette.Dim
         : Def.IsGuard ? Palette.AccentLight : Palette.Risk(Def.Risk);
 
-    public string ValueText
+    public string ValueText => IsSlider ? FormatValue(Value) : "";
+
+    /// <summary>A slider value as the user sees it ("+120 MHz", "High"); also used by the change preview.</summary>
+    public string FormatValue(double value)
     {
-        get
-        {
-            if (!IsSlider) return "";
-            var v = (int)Math.Round(Value);
-            if (Def.LabelCount > 0) return Loc.I[K($"lbl{Math.Clamp(v, 0, Def.LabelCount - 1)}")];
-            var unit = Def.UnitKey is null ? "" : Loc.I[Def.UnitKey];
-            var u = unit == "%" ? "%" : " " + unit;
-            return (Def.ShowPlus && v > 0 ? "+" : "") + v + u;
-        }
+        var v = (int)Math.Round(value);
+        if (Def.LabelCount > 0) return Loc.I[K($"lbl{Math.Clamp(v, 0, Def.LabelCount - 1)}")];
+        var unit = Def.UnitKey is null ? "" : Loc.I[Def.UnitKey];
+        var u = unit == "%" ? "%" : " " + unit;
+        return (Def.ShowPlus && v > 0 ? "+" : "") + v + u;
     }
+
+    // ---- named levels (priority, boost mode) are shown as a segmented control instead of a slider
+    public bool HasSegments => IsSlider && Def.LabelCount > 0 && !Def.IsGuard;
+    public bool HasTrack => IsSlider && !HasSegments;
+    public List<SegmentVm> Segments => !HasSegments ? new() : Enumerable.Range(0, Def.LabelCount)
+        .Select(i => new SegmentVm(Loc.I[K($"lbl{i}")], Math.Abs(Value - i) < 0.5, new RelayCommand(() => { if (IsEnabled) Value = i; })))
+        .ToList();
 
     public string LevelWord => !IsSlider || Def.IsGuard ? ""
         : !ProfileEngine.IsActive(Def, Value) ? Loc.I["risk.std"] : Loc.I[$"risk.{Zone}"];
@@ -100,6 +106,8 @@ public sealed class TweakVm : ObservableObject
 
     public void Refresh() => OnPropertyChanged(string.Empty);
 }
+
+public sealed record SegmentVm(string Label, bool IsOn, ICommand Command);
 
 public sealed class GroupVm : ObservableObject
 {

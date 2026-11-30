@@ -11,7 +11,7 @@ namespace Corvite.Core.Engine;
 public static class ProfileEngine
 {
     public const string Custom = "custom";
-    public static readonly string[] ProfileIds = { "stock", "safe", "game", "max" };
+    public static readonly string[] ProfileIds = { "stock", "safe", "game", "quiet", "max" };
 
     /// <summary>Sliders whose maximum is halved on laptops (TZ 7.4).</summary>
     private static readonly HashSet<string> OcIds = new()
@@ -85,18 +85,18 @@ public static class ProfileEngine
     public const double Keep = double.NaN;
 
     /// <summary>
-    /// Sliders whose presets are not a share of the range. Order: safe, game, max; NaN = keep the original.
+    /// Sliders whose presets are not a share of the range. Order: safe, game, max, quiet; NaN = keep the original.
     /// Process priority never goes above High; boost mode and energy preference stay untouched on laptops except in Maximum;
-    /// the efficiency cap is a manual choice only.
+    /// the efficiency cap is used only by "Quiet & cool".
     /// </summary>
     private static double[]? Fixed(string id, bool laptop) => id switch
     {
-        "prio" => new[] { 1.0, 2, 2 },
-        "bmode" => laptop ? new[] { Keep, Keep, 2 } : new[] { Keep, 2.0, 2 },
-        "epp" => laptop ? new[] { Keep, Keep, 80 } : new[] { Keep, 80.0, 100 },
-        "gcap" => new[] { Keep, Keep, Keep },
+        "prio" => new[] { 1.0, 2, 2, Keep },
+        "bmode" => laptop ? new[] { Keep, Keep, 2, Keep } : new[] { Keep, 2.0, 2, Keep },
+        "epp" => laptop ? new[] { Keep, Keep, 80, Keep } : new[] { Keep, 80.0, 100, Keep },
+        "gcap" => new[] { Keep, Keep, Keep, 15 },
         // GPU overclock: only from the card's own reference values (see GpuPreset), never a blind share of the range
-        "gpow" or "gcore" or "gmem" => new[] { Keep, Keep, Keep },
+        "gpow" or "gcore" or "gmem" => new[] { Keep, Keep, Keep, Keep },
         _ => null
     };
 
@@ -106,7 +106,15 @@ public static class ProfileEngine
     /// </summary>
     public static Dictionary<string, double> GpuPreset(string profile, PlatformKind p, string gpuName) =>
         // "Safe" promises no overclocking, so it leaves the card alone; Gaming / Maximum use the guide's columns of the same name
-        GpuStep(profile switch { "game" => 1, "max" => 2, _ => -1 }, p, gpuName);
+        profile == "quiet" ? QuietGpu(p, gpuName) : GpuStep(profile switch { "game" => 1, "max" => 2, _ => -1 }, p, gpuName);
+
+    /// <summary>"Quiet & cool": the clock cap plus the card's Safe core offset, so the capped clock is reached at a lower voltage.</summary>
+    private static Dictionary<string, double> QuietGpu(PlatformKind p, string gpuName)
+    {
+        var o = GpuStep(0, p, gpuName);
+        o.Remove("gpow"); o.Remove("gmem");
+        return o;
+    }
 
     /// <summary>One column of the card's reference values (0 Safe, 1 Gaming, 2 Maximum); empty for unknown and laptop GPUs.</summary>
     public static Dictionary<string, double> GpuStep(int idx, PlatformKind p, string gpuName)
@@ -131,18 +139,19 @@ public static class ProfileEngine
             "max" => laptop ? 0.55 : 0.85,
             _ => 0
         };
+        var quiet = profile == "quiet";   // Quiet & cool: Safe switches, every other slider left as it is
         var o = new Dictionary<string, double>();
         foreach (var d in TweakCatalog.All)
         {
             if (d.IsGuard) { o[d.Id] = d.IsToggle ? (d.DefaultOn ? 1 : 0) : d.DefaultValue; continue; }
             if (d.IsToggle)
             {
-                bool on = profile switch { "stock" => false, "safe" => d.Risk == 0, "game" => d.Risk <= 1, _ => true };
+                bool on = profile switch { "stock" => false, "safe" or "quiet" => d.Risk == 0, "game" => d.Risk <= 1, _ => true };
                 o[d.Id] = on ? 1 : 0;
             }
             else if (Fixed(d.Id, laptop) is { } f)
-                o[d.Id] = profile switch { "safe" => f[0], "game" => f[1], "max" => f[2], _ => d.DefaultValue };
-            else o[d.Id] = ValueFromPosition(d, pos, p);
+                o[d.Id] = profile switch { "safe" => f[0], "game" => f[1], "max" => f[2], "quiet" => f[3], _ => d.DefaultValue };
+            else o[d.Id] = quiet ? Keep : ValueFromPosition(d, pos, p);
         }
         foreach (var kv in GpuPreset(profile, p, gpuName)) o[kv.Key] = kv.Value;
         foreach (var d in TweakCatalog.All.Where(d => !d.IsToggle && !double.IsNaN(o[d.Id])))

@@ -181,6 +181,7 @@ public partial class MainViewModel : ObservableObject
         Profiles.Add(new ProfileVm("stock", 0));
         Profiles.Add(new ProfileVm("safe", 1));
         Profiles.Add(new ProfileVm("game", 2));
+        Profiles.Add(new ProfileVm("quiet", 1));
         Profiles.Add(new ProfileVm("max", 4));
 
         // monitoring: demo data until the first real sensor sample arrives
@@ -316,7 +317,7 @@ public partial class MainViewModel : ObservableObject
     {
         var ids = Visible.Where(d => !d.IsGuard && IsSupported(d.Id)).ToList();
         if (ids.All(d => Math.Abs(_s[d.Id] - BaseVal(d)) < 1e-9)) return "stock";
-        foreach (var p in new[] { "safe", "game", "max" })
+        foreach (var p in new[] { "safe", "game", "quiet", "max" })
         {
             var pr = PresetFor(p);
             if (ids.All(d => Math.Abs(_s[d.Id] - pr[d.Id]) < 1e-9)) return p;
@@ -370,6 +371,12 @@ public partial class MainViewModel : ObservableObject
 
         (CurrentPage as HardwarePage)?.UpdateLive(s);
         Watchdog(s);
+        if (CurrentPage is OverviewPage)
+        {
+            RefreshStabilityCounts();
+            foreach (var n in new[] { nameof(CpuTempLine), nameof(CpuMargin), nameof(GpuTempLine), nameof(GpuMargin), nameof(LiveCpu), nameof(LiveGpu), nameof(LiveRam) })
+                OnPropertyChanged(n);
+        }
     }
 
     public void Shutdown()
@@ -435,7 +442,8 @@ public partial class MainViewModel : ObservableObject
             id => { _settings.GpuGuide = id; SettingsStore.Save(_settings); });
         // the graphics guide lists desktop cards only
         TuningGuideVm? guide = sec.Id == Section.Cpu ? _cpuGuide : sec.Id == Section.Gpu && Platform != PlatformKind.Laptop ? _gpuGuide : null;
-        return new SectionPage(sec, groups, ResetSectionCommand, guide, sec.Id == Section.Gpu ? GpuTools : null);
+        object? tools = sec.Id == Section.Gpu ? GpuTools : sec.Id == Section.Cpu ? new CpuGuardVm(this) : null;
+        return new SectionPage(sec, groups, ResetSectionCommand, guide, tools);
     }
 
     [RelayCommand]
@@ -489,7 +497,9 @@ public partial class MainViewModel : ObservableObject
     [RelayCommand]
     private void RedCancel() => RedVisible = false;
 
-    private async void DoApply()
+    private async void DoApply() => await DoApplyAsync();
+
+    private async Task DoApplyAsync()
     {
         if (IsBusy) return;
         var changed = Changed();
@@ -748,12 +758,13 @@ public partial class MainViewModel : ObservableObject
             s.Count = TweakCatalog.All.Count(d => d.Section == s.Id && !d.IsGuard && ProfileEngine.IsVisible(d, Hw)
                                                    && ProfileEngine.IsActive(d, _s[d.Id]));
         }
-        foreach (var p in Profiles) { p.Refresh(); p.IsSelected = p.Id == _profile; }
+        foreach (var p in Profiles) { p.Detail = ProfileDetail(p.Id); p.Refresh(); p.IsSelected = p.Id == _profile; }
         CpuCard.Refresh(); GpuCard.Refresh(); RamCard.Refresh();
         CurrentPage?.Refresh();
         OnPropertyChanged(string.Empty);
         ApplyCommand.NotifyCanExecuteChanged();
         RevertCommand.NotifyCanExecuteChanged();
+        if (!HasChanges) DiffOpen = false;
     }
 
     private void Toast(string text)

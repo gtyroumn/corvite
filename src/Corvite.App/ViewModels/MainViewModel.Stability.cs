@@ -106,6 +106,7 @@ public partial class MainViewModel
         UpdateOcSince();
         _profile = DetectProfileLocal();
         IsBusy = false;
+        if (restored.Count > 0) _lastRollback = DateTime.Now;
         if (restored.Count > 0) Toast(toast + " · " + string.Join(", ", restored.Where(_vms.ContainsKey).Select(i => _vms[i].Title)));
     }
 

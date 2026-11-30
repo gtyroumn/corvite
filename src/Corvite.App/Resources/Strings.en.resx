@@ -890,4 +890,67 @@
   <data name="bn.metric" xml:space="preserve"><value>Metric</value></data>
   <data name="bn.keep" xml:space="preserve"><value>Keep changes</value></data>
   <data name="bn.back" xml:space="preserve"><value>Undo last change</value></data>
+  <data name="hist.btn" xml:space="preserve"><value>History</value></data>
+  <data name="pd.preview" xml:space="preserve"><value>Preview</value></data>
+  <data name="pd.title" xml:space="preserve"><value>PENDING CHANGES</value></data>
+  <data name="pd.needsreboot" xml:space="preserve"><value>takes effect after a restart</value></data>
+  <data name="pd.reboot" xml:space="preserve"><value>{0} need a restart</value></data>
+  <data name="pd.risk" xml:space="preserve"><value>risk:</value></data>
+  <data name="ab.btn" xml:space="preserve"><value>Apply &amp; benchmark</value></data>
+  <data name="ab.tip" xml:space="preserve"><value>Captures FPS with the current settings, applies the changes, captures again in the same scene</value></data>
+  <data name="ab.red" xml:space="preserve"><value>Some changes are in the red zone: confirm them with Apply first.</value></data>
+  <data name="ab.nogame" xml:space="preserve"><value>Start a game first: the benchmark measures the running game.</value></data>
+  <data name="wd.st.off" xml:space="preserve"><value>Watchdog off</value></data>
+  <data name="wd.st.rolled" xml:space="preserve"><value>Rolled back at {0}</value></data>
+  <data name="wd.st.armed" xml:space="preserve"><value>Watchdog armed</value></data>
+  <data name="wd.st.idle" xml:space="preserve"><value>Watchdog on</value></data>
+  <data name="ov2.intro" xml:space="preserve"><value>Checked against your hardware, then measured.</value></data>
+  <data name="ov2.check" xml:space="preserve"><value>SYSTEM CHECK</value></data>
+  <data name="ov2.findings" xml:space="preserve"><value>findings:</value></data>
+  <data name="ov2.score" xml:space="preserve"><value>Readiness: how much of what helps games is already set up on this machine.</value></data>
+  <data name="ov2.none" xml:space="preserve"><value>Nothing to fix right now.</value></data>
+  <data name="ov2.gain" xml:space="preserve"><value>MEASURED GAIN</value></data>
+  <data name="ov2.details" xml:space="preserve"><value>Details</value></data>
+  <data name="ov2.avg" xml:space="preserve"><value>avg FPS</value></data>
+  <data name="ov2.low" xml:space="preserve"><value>1% low FPS</value></data>
+  <data name="ov2.est" xml:space="preserve"><value>estimate</value></data>
+  <data name="ov2.estnote" xml:space="preserve"><value>Calculated from the active settings. Measure before and after to see the real number for your game.</value></data>
+  <data name="ov2.measure" xml:space="preserve"><value>Measure FPS</value></data>
+  <data name="ov2.watch" xml:space="preserve"><value>STABILITY</value></data>
+  <data name="ov2.stable" xml:space="preserve"><value>Stable</value></data>
+  <data name="ov2.events" xml:space="preserve"><value>Events found</value></data>
+  <data name="ov2.whea" xml:space="preserve"><value>WHEA hardware errors</value></data>
+  <data name="ov2.tdr" xml:space="preserve"><value>GPU driver resets</value></data>
+  <data name="ov2.restart" xml:space="preserve"><value>Unexpected restarts</value></data>
+  <data name="ov2.cpuof" xml:space="preserve"><value>CPU {0} °C of Tjmax {1} °C</value></data>
+  <data name="ov2.cpuna" xml:space="preserve"><value>CPU temperature not available</value></data>
+  <data name="ov2.hotof" xml:space="preserve"><value>GPU hot spot {0} °C of {1} °C</value></data>
+  <data name="ov2.gpuof" xml:space="preserve"><value>GPU {0} °C of {1} °C</value></data>
+  <data name="ov2.gpuna" xml:space="preserve"><value>GPU temperature not available</value></data>
+  <data name="ov2.rollnote" xml:space="preserve"><value>Counted since the last apply. A rollback undoes only the overclock that caused it.</value></data>
+  <data name="ov2.profnote" xml:space="preserve"><value>GPU values come from your card's entry in the database, not a share of a generic slider.</value></data>
+  <data name="ov2.limits" xml:space="preserve"><value>WHAT LIMITS THE GPU UNDER LOAD</value></data>
+  <data name="prof.quiet.name" xml:space="preserve"><value>Quiet &amp; cool</value></data>
+  <data name="prof.quiet.sub" xml:space="preserve"><value>Safe tweaks plus a GPU clock cap: about the same FPS, less heat and noise</value></data>
+  <data name="cpu.x3d.t" xml:space="preserve"><value>CORE PARKING · POWER PLAN</value></data>
+  <data name="cpu.x3d.lock" xml:space="preserve"><value>Locked on this CPU</value></data>
+  <data name="cpu.guard" xml:space="preserve"><value>THERMAL GUARD</value></data>
+  <data name="cpu.guard.src" xml:space="preserve"><value>per component, from the CPU / GPU database</value></data>
+  <data name="cpu.gl.cpu" xml:space="preserve"><value>CPU rollback above</value></data>
+  <data name="cpu.gl.gpu" xml:space="preserve"><value>GPU core rollback above</value></data>
+  <data name="cpu.gl.hot" xml:space="preserve"><value>GPU hot spot rollback above</value></data>
+  <data name="cpu.gl.what" xml:space="preserve"><value>What is rolled back</value></data>
+  <data name="cpu.gl.whatv" xml:space="preserve"><value>only overclock changes, newest first</value></data>
+  <data name="gt.sc.pass" xml:space="preserve"><value>pass</value></data>
+  <data name="gt.sc.fail" xml:space="preserve"><value>driver reset, stopped</value></data>
+  <data name="bn.st.1" xml:space="preserve"><value>1 · CAPTURE A</value></data>
+  <data name="bn.st.2" xml:space="preserve"><value>2 · APPLY</value></data>
+  <data name="bn.st.2d" xml:space="preserve"><value>the changes you want to test</value></data>
+  <data name="bn.st.3" xml:space="preserve"><value>3 · CAPTURE B</value></data>
+  <data name="bn.st.4" xml:space="preserve"><value>4 · DECIDE</value></data>
+  <data name="bn.st.4d" xml:space="preserve"><value>keep or undo in one click</value></data>
+  <data name="bn.st.a0" xml:space="preserve"><value>current settings</value></data>
+  <data name="bn.st.a1" xml:space="preserve"><value>{0} s · {1:0} FPS</value></data>
+  <data name="bn.st.b0" xml:space="preserve"><value>same scene</value></data>
+  <data name="bn.applying" xml:space="preserve"><value>Applying the changes…</value></data>
 </root>
