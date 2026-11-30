@@ -29,18 +29,18 @@ public static class Advisor
     {
         var laptop = p == PlatformKind.Laptop;
         var hi = tier >= 2 && !laptop;
-        yield return ("prio", .5);
+        yield return ("prio", 1);                 // High (the slider ends there: Realtime is not offered)
         yield return ("minst", .45);
         yield return ("bgcap", .4);
-        yield return ("gpow", hi ? .3 : 0);
-        yield return ("gcore", hi ? .2 : 0);
+        yield return ("bmode", laptop ? 0 : 1);   // Aggressive boost on desktops only
+        yield return ("epp", laptop ? 0 : .8);    // energy preference towards performance on desktops only
         yield return ("co", hi ? .2 : 0);
         yield return ("uvi", .2);
         yield return ("pl2", tier >= 3 && !laptop ? .3 : 0);
     }
 
     /// <summary>Changes that optimise the machine for a game. Empty when everything needed is already in place.</summary>
-    public static List<AdviceChange> PlanForGame(Game g, int tier, PlatformKind p, Func<TweakDef, bool> canTouch, Func<string, double> current)
+    public static List<AdviceChange> PlanForGame(Game g, int tier, PlatformKind p, Func<TweakDef, bool> canTouch, Func<string, double> current, string gpuName = "")
     {
         var res = new List<AdviceChange>();
         var byId = TweakCatalog.All.ToDictionary(d => d.Id);
@@ -61,6 +61,15 @@ public static class Advisor
             if (current(id) >= v - 1e-9) continue;           // equal or already higher: leave the user's value
             res.Add(new AdviceChange(d, current(id), v));
         }
+
+        // GPU overclock only for cards in the reference list, and only their "Safe" step (never a blind offset)
+        if (tier >= 2)
+            foreach (var kv in ProfileEngine.GpuStep(0, p, gpuName))
+            {
+                if (!byId.TryGetValue(kv.Key, out var d) || !canTouch(d) || ProfileEngine.IsRed(d, kv.Value, p)) continue;
+                if (current(kv.Key) >= kv.Value - 1e-9) continue;
+                res.Add(new AdviceChange(d, current(kv.Key), kv.Value));
+            }
         return res;
     }
 }
@@ -71,7 +80,7 @@ public static class AdvisorMath
     /// <summary>Expected FPS gain range (percent) of one tweak at the given value; sliders scale with their position.</summary>
     public static (double Lo, double Hi) GainOf(TweakDef d, double value, PlatformKind p)
     {
-        var k = d.IsToggle ? 1 : ProfileEngine.PositionOf(d, value, p);
+        var k = d.IsToggle ? 1 : ProfileEngine.GainShare(d, value, p);
         return (d.FpsMin * k, d.FpsMax * k);
     }
 
@@ -84,7 +93,7 @@ public static class AdvisorMath
         for (var i = 0; i <= n; i++)
         {
             var v = d.Min + i * d.Step;
-            if (ProfileEngine.ZoneOf(ProfileEngine.PositionOf(d, v, p), p) <= maxZone) best = v;
+            if (ProfileEngine.ZoneOfValue(d, v, p) <= maxZone) best = v;
         }
         return best;
     }

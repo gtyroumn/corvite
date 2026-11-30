@@ -42,7 +42,7 @@ public sealed class TweakVm : ObservableObject
 
     /// <summary>Slider position 0..1 (drives the dimmed part of the track).</summary>
     public double Position => IsSlider ? ProfileEngine.PositionOf(Def, Value, _o.Platform) : 0;
-    public int Zone => IsSlider ? ProfileEngine.ZoneOf(Position, _o.Platform) : Def.Risk;
+    public int Zone => IsSlider ? ProfileEngine.ZoneOfValue(Def, Value, _o.Platform) : Def.Risk;
 
     public Brush ZoneBrush => Palette.Risk(Zone);
 
@@ -73,9 +73,9 @@ public sealed class TweakVm : ObservableObject
     }
 
     public string LevelWord => !IsSlider || Def.IsGuard ? ""
-        : Position <= 0 ? Loc.I["risk.std"] : Loc.I[$"risk.{Zone}"];
+        : !ProfileEngine.IsActive(Def, Value) ? Loc.I["risk.std"] : Loc.I[$"risk.{Zone}"];
 
-    public Brush LevelBrush => Position <= 0 ? Palette.Dim : Palette.Risk(Zone);
+    public Brush LevelBrush => !ProfileEngine.IsActive(Def, Value) ? Palette.Dim : Palette.Risk(Zone);
 
     // ---- tooltip (TZ section 6)
     public string TipFps

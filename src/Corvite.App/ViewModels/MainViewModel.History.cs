@@ -80,6 +80,7 @@ public partial class MainViewModel
                 if (!failed.ContainsKey(kv.Key)) SetBoth(kv.Key, kv.Value);
             foreach (var kv in failed) allFailed[kv.Key] = kv.Value;
         }
+        UpdateOcSince();
         _profile = DetectProfileLocal();
         IsBusy = false;
         Toast(allFailed.Count > 0

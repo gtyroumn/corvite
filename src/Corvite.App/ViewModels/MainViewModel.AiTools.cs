@@ -5,6 +5,7 @@ using Corvite.App.Services;
 using Corvite.Core.Ai;
 using Corvite.Core.Catalog;
 using Corvite.Core.Engine;
+using Corvite.Core.Hardware;
 using CommunityToolkit.Mvvm.Input;
 
 namespace Corvite.App.ViewModels;
@@ -134,7 +135,7 @@ public partial class MainViewModel
     private int GenericPlanCount()
     {
         var g = GameDb.All.FirstOrDefault(e => e.Id == "FPS") ?? GameDb.All.FirstOrDefault();
-        return g == null ? 0 : Advisor.PlanForGame(g, Info.Tier, Platform, CanTouch, id => _s[id]).Count;
+        return g == null ? 0 : Advisor.PlanForGame(g, Info.Tier, Platform, CanTouch, id => _s[id], Info.GpuName).Count;
     }
 
     private ChatMsg DiagMsg(string lang)
@@ -186,6 +187,8 @@ public partial class MainViewModel
             }));
         }
 
+        if (_unstableText != null) Add("unstable." + DateTime.Today.ToString("yyyyMMdd"), _unstableText, T("ai.h.open"), () => Navigate(Section.Gpu));
+        if (CpuTraits.IsDualCcdX3d(Info.CpuName)) Add("x3d", T("ai.h.x3d"), null, null);
         var found = Diagnosis.Run(DiagState(false), includeLive: false).ToDictionary(f => f.Id);
         if (found.ContainsKey("ram_slow")) Add("ram_slow", T("ai.h.ram_slow"), T("ai.h.open"), () => Navigate(Section.RamTimings));
         if (found.ContainsKey("hdd")) Add("hdd", T("ai.h.hdd"), null, null);

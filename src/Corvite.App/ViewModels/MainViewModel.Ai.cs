@@ -389,7 +389,7 @@ public partial class MainViewModel
     private ChatMsg GameMsg(Game g, string lang)
     {
         string T(string k) => Loc.I.Get(k, lang);
-        var plan = Advisor.PlanForGame(g, Info.Tier, Platform, CanTouch, id => _s[id]);
+        var plan = Advisor.PlanForGame(g, Info.Tier, Platform, CanTouch, id => _s[id], Info.GpuName);
         _topic = AiTopic.Game; _topicGame = g; _topicPlan = plan;
 
         var sb = new StringBuilder();

@@ -1,4 +1,5 @@
 using Corvite.Core.Catalog;
+using Corvite.Core.Hardware;
 
 namespace Corvite.Core.Engine;
 
@@ -71,10 +72,56 @@ public static class ProfileEngine
         return t < a ? 0 : t < b ? 1 : 2;
     }
 
-    public static bool IsActive(TweakDef d, double value) => d.IsToggle ? value >= 0.5 : value > d.Min;
+    /// <summary>Slider position scaled by the tweak's risk weight: what the zones and the risk score are computed from.</summary>
+    public static double RiskPos(TweakDef d, double value, PlatformKind p) => PositionOf(d, value, p) * d.RiskScale;
+
+    /// <summary>Zone of a slider value (0 green, 1 yellow, 2 red), taking the tweak's risk weight into account.</summary>
+    public static int ZoneOfValue(TweakDef d, double value, PlatformKind p) => ZoneOf(RiskPos(d, value, p), p);
+
+    /// <summary>A slider counts as changed when it is above its Windows default (for most sliders that is the minimum).</summary>
+    public static bool IsActive(TweakDef d, double value) => d.IsToggle ? value >= 0.5 : value > d.DefaultValue + 1e-9;
+
+    /// <summary>"Leave this one as it is on the machine": a preset value that the caller replaces with the saved original.</summary>
+    public const double Keep = double.NaN;
+
+    /// <summary>
+    /// Sliders whose presets are not a share of the range. Order: safe, game, max; NaN = keep the original.
+    /// Process priority never goes above High; boost mode and energy preference stay untouched on laptops except in Maximum;
+    /// the efficiency cap is a manual choice only.
+    /// </summary>
+    private static double[]? Fixed(string id, bool laptop) => id switch
+    {
+        "prio" => new[] { 1.0, 2, 2 },
+        "bmode" => laptop ? new[] { Keep, Keep, 2 } : new[] { Keep, 2.0, 2 },
+        "epp" => laptop ? new[] { Keep, Keep, 80 } : new[] { Keep, 80.0, 100 },
+        "gcap" => new[] { Keep, Keep, Keep },
+        // GPU overclock: only from the card's own reference values (see GpuPreset), never a blind share of the range
+        "gpow" or "gcore" or "gmem" => new[] { Keep, Keep, Keep },
+        _ => null
+    };
+
+    /// <summary>
+    /// NVIDIA power limit / core / memory offsets of a profile, taken from the graphics card reference list (the same numbers as the
+    /// tuning guide: Safe, Gaming, Maximum). Unknown cards and laptop GPUs get nothing: blind offsets are how drivers crash.
+    /// </summary>
+    public static Dictionary<string, double> GpuPreset(string profile, PlatformKind p, string gpuName) =>
+        // "Safe" promises no overclocking, so it leaves the card alone; Gaming / Maximum use the guide's columns of the same name
+        GpuStep(profile switch { "game" => 1, "max" => 2, _ => -1 }, p, gpuName);
+
+    /// <summary>One column of the card's reference values (0 Safe, 1 Gaming, 2 Maximum); empty for unknown and laptop GPUs.</summary>
+    public static Dictionary<string, double> GpuStep(int idx, PlatformKind p, string gpuName)
+    {
+        var o = new Dictionary<string, double>();
+        if (idx is < 0 or > 2 || p == PlatformKind.Laptop || gpuName.Contains("Laptop", StringComparison.OrdinalIgnoreCase)) return o;
+        var g = GpuDb.Detect(gpuName);
+        if (g is not { IsNvidia: true }) return o;
+        var (pow, core, mem) = GpuGuide.NvidiaSteps(g);
+        o["gpow"] = pow[idx]; o["gcore"] = core[idx]; o["gmem"] = mem[idx];
+        return o;
+    }
 
     /// <summary>Profile preset for every tweak in the catalog (guard tweaks keep their defaults).</summary>
-    public static Dictionary<string, double> Preset(string profile, PlatformKind p)
+    public static Dictionary<string, double> Preset(string profile, PlatformKind p, string gpuName = "")
     {
         var laptop = p == PlatformKind.Laptop;
         double pos = profile switch
@@ -93,8 +140,13 @@ public static class ProfileEngine
                 bool on = profile switch { "stock" => false, "safe" => d.Risk == 0, "game" => d.Risk <= 1, _ => true };
                 o[d.Id] = on ? 1 : 0;
             }
+            else if (Fixed(d.Id, laptop) is { } f)
+                o[d.Id] = profile switch { "safe" => f[0], "game" => f[1], "max" => f[2], _ => d.DefaultValue };
             else o[d.Id] = ValueFromPosition(d, pos, p);
         }
+        foreach (var kv in GpuPreset(profile, p, gpuName)) o[kv.Key] = kv.Value;
+        foreach (var d in TweakCatalog.All.Where(d => !d.IsToggle && !double.IsNaN(o[d.Id])))
+            o[d.Id] = Math.Clamp(o[d.Id], d.Min, EffectiveMax(d, p));
         return o;
     }
 
@@ -104,7 +156,7 @@ public static class ProfileEngine
         foreach (var id in ProfileIds)
         {
             var pr = Preset(id, p);
-            if (TweakCatalog.All.Where(d => !d.IsGuard).All(d => Math.Abs(pr[d.Id] - state[d.Id]) < 1e-9)) return id;
+            if (TweakCatalog.All.Where(d => !d.IsGuard && !double.IsNaN(pr[d.Id])).All(d => Math.Abs(pr[d.Id] - state[d.Id]) < 1e-9)) return id;
         }
         return Custom;
     }
@@ -120,11 +172,18 @@ public static class ProfileEngine
         {
             var v = s[d.Id];
             if (!IsActive(d, v)) continue;
-            var k = d.IsToggle ? 1 : PositionOf(d, v, p);
+            var k = d.IsToggle ? 1 : GainShare(d, v, p);
             lo += d.FpsMin * k; hi += d.FpsMax * k;
         }
         static double F(double x) => 20 * (1 - Math.Exp(-x / 20));
         return (F(lo), F(hi));
+    }
+
+    /// <summary>Share 0..1 of a slider's FPS effect: distance from the Windows default to the top of the range.</summary>
+    public static double GainShare(TweakDef d, double v, PlatformKind p)
+    {
+        var max = EffectiveMax(d, p);
+        return max <= d.DefaultValue ? 0 : Math.Clamp((v - d.DefaultValue) / (max - d.DefaultValue), 0, 1);
     }
 
     /// <summary>Overall risk 0..1: 0.6·max + 0.4·mean of active params, ×1.3 on laptops.</summary>
@@ -135,7 +194,7 @@ public static class ProfileEngine
         {
             var v = s[d.Id];
             if (!IsActive(d, v)) continue;
-            var r = d.IsToggle ? new[] { 0.12, 0.4, 0.8 }[d.Risk] : PositionOf(d, v, p);
+            var r = d.IsToggle ? new[] { 0.12, 0.4, 0.8 }[d.Risk] : RiskPos(d, v, p);
             mx = Math.Max(mx, r); sum += r; n++;
         }
         if (n == 0) return 0;
@@ -147,5 +206,5 @@ public static class ProfileEngine
 
     /// <summary>Tweaks in the red zone among the given ids (used for the confirmation dialog and the AI advisor).</summary>
     public static bool IsRed(TweakDef d, double value, PlatformKind p) =>
-        !d.IsGuard && (d.IsToggle ? value >= 0.5 && d.Risk == 2 : ZoneOf(PositionOf(d, value, p), p) == 2);
+        !d.IsGuard && (d.IsToggle ? value >= 0.5 && d.Risk == 2 : ZoneOfValue(d, value, p) == 2);
 }

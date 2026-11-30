@@ -9,6 +9,30 @@ public static class GpuGuide
 {
     private const string Minus = "−";
 
+    /// <summary>
+    /// NVIDIA reference steps (Safe, Gaming, Maximum): power limit %, core offset MHz, memory offset MHz (Afterburner units).
+    /// Shared by the guide table and the profiles, so a profile never applies more than the guide shows for this card.
+    /// </summary>
+    public static (int[] Power, int[] Core, int[] Mem) NvidiaSteps(GpuEntry g)
+    {
+        var core = g.S switch
+        {
+            "nv10" => new[] { 50, 100, 150 },
+            "nv40" => new[] { 50, 120, 180 },
+            "nv50" => new[] { 75, 150, 200 },
+            _ => new[] { 30, 75, 120 }           // GTX 16, RTX 20, RTX 30
+        };
+        var mem = g.Mem switch
+        {
+            "GDDR5" => new[] { 200, 400, 600 },
+            "GDDR5X" => new[] { 250, 500, 750 },
+            "GDDR6X" => new[] { 200, 400, 600 },
+            "GDDR7" => new[] { 200, 400, 600 },
+            _ => new[] { 250, 500, 800 }         // GDDR6
+        };
+        return (new[] { 100, 105, 110 }, core, mem);
+    }
+
     public static Guide For(GpuEntry g, Func<string, string> t)
     {
         var mhz = t("mhz");
@@ -21,26 +45,10 @@ public static class GpuGuide
         {
             where = "gg.w.nv";
             steps = new[] { "gg.s.nv1", "gg.s.nv2", "gg.s.nv3", "gg.s.nv4", "gg.s.nv5", "gg.s.nv6" };
-            rows.Add(new GuideRow("gg.p.pow", "100 %", "105 %", "110 %"));
-
-            var (c1, c2, c3) = g.S switch
-            {
-                "nv10" => (50, 100, 150),
-                "nv40" => (50, 120, 180),
-                "nv50" => (75, 150, 200),
-                _ => (30, 75, 120)           // GTX 16, RTX 20, RTX 30
-            };
-            rows.Add(new GuideRow("gg.p.core", $"+{c1} {mhz}", $"+{c2} {mhz}", $"+{c3} {mhz}"));
-
-            var (m1, m2, m3) = g.Mem switch
-            {
-                "GDDR5" => (200, 400, 600),
-                "GDDR5X" => (250, 500, 750),
-                "GDDR6X" => (200, 400, 600),
-                "GDDR7" => (200, 400, 600),
-                _ => (250, 500, 800)         // GDDR6
-            };
-            rows.Add(new GuideRow("gg.p.mem", $"+{m1} {mhz}", $"+{m2} {mhz}", $"+{m3} {mhz}"));
+            var (pw, core, mem) = NvidiaSteps(g);
+            rows.Add(new GuideRow("gg.p.pow", $"{pw[0]} %", $"{pw[1]} %", $"{pw[2]} %"));
+            rows.Add(new GuideRow("gg.p.core", $"+{core[0]} {mhz}", $"+{core[1]} {mhz}", $"+{core[2]} {mhz}"));
+            rows.Add(new GuideRow("gg.p.mem", $"+{mem[0]} {mhz}", $"+{mem[1]} {mhz}", $"+{mem[2]} {mhz}"));
 
             rows.Add(new GuideRow("gg.p.temp", "80 °C", "83 °C", "87 °C"));
             rows.Add(new GuideRow("gg.p.fan", t("gg.v.auto"), "70 °C → 60 %", "75 °C → 80 %"));

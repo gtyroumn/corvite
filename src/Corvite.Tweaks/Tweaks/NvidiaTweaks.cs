@@ -31,6 +31,21 @@ internal static class Nvml
     private static DSetI? _setGpc, _setMem;
     private static DMinMax? _rangeGpc, _rangeMem;
 
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate int DGetU64(IntPtr dev, out ulong v);
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate int DUtil(IntPtr dev, out Utilization u);
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate int DClock(IntPtr dev, int type, out uint mhz);
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate int DLock(IntPtr dev, uint min, uint max);
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate int DReset(IntPtr dev);
+
+    [StructLayout(LayoutKind.Sequential)] private struct Utilization { public uint Gpu; public uint Memory; }
+
+    private static DGetU64? _reasons;
+    private static DUtil? _util;
+    private static DClock? _clock, _maxClock, _temp;
+    private static DGetU? _powerUse;
+    private static DLock? _lock;
+    private static DReset? _unlock;
+
     private static T? Fn<T>(string name) where T : Delegate =>
         NativeLibrary.TryGetExport(_lib, name, out var p) ? Marshal.GetDelegateForFunctionPointer<T>(p) : null;
 
@@ -64,6 +79,15 @@ internal static class Nvml
                     _setMem = Fn<DSetI>("nvmlDeviceSetMemClkVfOffset");
                     _rangeGpc = Fn<DMinMax>("nvmlDeviceGetGpcClkMinMaxVfOffset");
                     _rangeMem = Fn<DMinMax>("nvmlDeviceGetMemClkMinMaxVfOffset");
+                    // the "throttle reasons" export was renamed to "event reasons" in newer drivers; same bit mask
+                    _reasons = Fn<DGetU64>("nvmlDeviceGetCurrentClocksEventReasons") ?? Fn<DGetU64>("nvmlDeviceGetCurrentClocksThrottleReasons");
+                    _util = Fn<DUtil>("nvmlDeviceGetUtilizationRates");
+                    _clock = Fn<DClock>("nvmlDeviceGetClockInfo");
+                    _maxClock = Fn<DClock>("nvmlDeviceGetMaxClockInfo");
+                    _temp = Fn<DClock>("nvmlDeviceGetTemperature");
+                    _powerUse = Fn<DGetU>("nvmlDeviceGetPowerUsage");
+                    _lock = Fn<DLock>("nvmlDeviceSetGpuLockedClocks");
+                    _unlock = Fn<DReset>("nvmlDeviceResetGpuLockedClocks");
                     return true;
                 }
                 catch (Exception ex) { Log.Info("NVML init failed: " + ex.Message); _dev = IntPtr.Zero; return false; }
@@ -84,6 +108,19 @@ internal static class Nvml
     public static int? Offset(bool mem) => Ready && (mem ? _getMem : _getGpc) is { } g && g(_dev, out var v) == 0 ? v : null;
     public static (int Min, int Max)? OffsetRange(bool mem) => Ready && (mem ? _rangeMem : _rangeGpc) is { } r && r(_dev, out var a, out var b) == 0 ? (a, b) : null;
     public static int SetOffset(bool mem, int mhz) => (mem ? _setMem : _setGpc)!(_dev, mhz);
+
+    // ---- live state (graphics clock = type 0, GPU core temperature sensor = 0)
+    public static ulong? Reasons() => Ready && _reasons != null && _reasons(_dev, out var v) == 0 ? v : null;
+    public static uint? Util() => Ready && _util != null && _util(_dev, out var u) == 0 ? u.Gpu : null;
+    public static uint? Clock() => Ready && _clock != null && _clock(_dev, 0, out var v) == 0 ? v : null;
+    public static uint? MaxClock() => Ready && _maxClock != null && _maxClock(_dev, 0, out var v) == 0 && v > 0 ? v : null;
+    public static uint? Temp() => Ready && _temp != null && _temp(_dev, 0, out var v) == 0 ? v : null;
+    public static uint? PowerUse() => Ready && _powerUse != null && _powerUse(_dev, out var v) == 0 ? v : null;
+
+    // ---- locked clocks (efficiency mode)
+    public static bool LockSupported => Ready && _lock != null && _unlock != null && MaxClock() != null;
+    public static int LockClocks(uint min, uint max) => _lock!(_dev, min, max);
+    public static int UnlockClocks() => _unlock!(_dev);
 
     public static string Err(int code) => code switch
     {
@@ -162,7 +199,93 @@ internal sealed class NvmlOffsetTweak : ITweak, IConditionalTweak
     }
 }
 
+/// <summary>
+/// Efficiency mode: caps the graphics clock N % below the card's maximum boost clock (NVML locked clocks, like nvidia-smi -lgc).
+/// Together with a core offset the card reaches that clock at a lower voltage: less power and heat for a small FPS cost.
+/// NVML has no getter for the lock, so the value is remembered together with the boot time (a reboot clears the lock).
+/// </summary>
+internal sealed class NvmlClockCapTweak : ITweak, IConditionalTweak
+{
+    public string Id => "gcap";
+    public bool RequiresReboot => false;
+    public bool IsApplicable(HardwareInfo hw) => hw.GpuBrand == GpuVendor.Nvidia && Nvml.LockSupported;
+
+    /// <summary>Boot time (UTC ticks). Computed from the uptime, so two calls differ by milliseconds; compared with a tolerance.</summary>
+    private static long BootTicks => (DateTime.UtcNow - TimeSpan.FromMilliseconds(Environment.TickCount64)).Ticks;
+    private static string Boot => BootTicks.ToString(System.Globalization.CultureInfo.InvariantCulture);
+    private static bool SameBoot(string? saved) =>
+        long.TryParse(saved, out var t) && Math.Abs(t - BootTicks) < TimeSpan.FromMinutes(2).Ticks;
+
+    public double? Read()
+    {
+        if (!SameBoot(StateStore.Get("gcap.boot"))) return 0;
+        return double.TryParse(StateStore.Get("gcap"), System.Globalization.NumberStyles.Float,
+            System.Globalization.CultureInfo.InvariantCulture, out var v) ? v : 0;
+    }
+
+    public string Capture() => (Read() ?? 0).ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+    public TweakResult Apply(double value)
+    {
+        int r;
+        if (value <= 0) r = Nvml.UnlockClocks();
+        else
+        {
+            var max = Nvml.MaxClock();
+            if (max == null) return TweakResult.Fail("maximum clock not readable");
+            r = Nvml.LockClocks(0, (uint)Math.Round(max.Value * (1 - value / 100.0)));
+        }
+        if (r != 0) return TweakResult.Fail(Nvml.Err(r));
+        StateStore.Set("gcap", value.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        StateStore.Set("gcap.boot", Boot);
+        return TweakResult.Success;
+    }
+
+    public TweakResult Restore(string captured) =>
+        Apply(double.TryParse(captured, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var v) ? v : 0);
+}
+
 public static class NvmlProbe
 {
     public static bool Present() => Nvml.Ready;
+}
+
+/// <summary>What holds the GPU clock back right now (NVML clock event reasons, simplified).</summary>
+public enum GpuLimit { Unknown, Idle, Power, Thermal, Voltage, Other }
+
+public sealed record GpuStatus(uint? ClockMhz, uint? MaxClockMhz, uint? Load, uint? TempC, double? PowerW, double? PowerLimitW, GpuLimit Limit);
+
+/// <summary>Read-only NVIDIA state for the UI and the overclock scanner.</summary>
+public static class NvGpu
+{
+    public static bool Present => Nvml.Ready;
+
+    public static GpuStatus Status()
+    {
+        if (!Nvml.Ready) return new GpuStatus(null, null, null, null, null, null, GpuLimit.Unknown);
+        var r = Nvml.Reasons();
+        var limit = r switch
+        {
+            null => GpuLimit.Unknown,
+            var x when (x & 0x60) != 0 || (x & 0x08) != 0 && (x & 0x80) == 0 => GpuLimit.Thermal,   // sw/hw thermal, hw slowdown
+            var x when (x & 0x84) != 0 => GpuLimit.Power,                                           // sw power cap, power brake
+            var x when (x & 0x01) != 0 => GpuLimit.Idle,
+            0 => GpuLimit.Voltage,    // under load with no reason set: boost ends at the voltage/frequency curve
+            _ => GpuLimit.Other
+        };
+        var p = Nvml.PowerUse(); var pl = Nvml.PowerLimit();
+        return new GpuStatus(Nvml.Clock(), Nvml.MaxClock(), Nvml.Util(), Nvml.Temp(),
+            p == null ? null : p.Value / 1000.0, pl == null ? null : pl.Value / 1000.0, limit);
+    }
+
+    /// <summary>Core clock offset in MHz, or null when this card/driver does not allow it.</summary>
+    public static int? CoreOffset() => Nvml.OffsetSupported(false) ? Nvml.Offset(false) : null;
+    public static int? CoreOffsetMax() => Nvml.OffsetRange(false)?.Max;
+
+    public static bool SetCoreOffset(int mhz, out string error)
+    {
+        var r = Nvml.SetOffset(false, mhz);
+        error = r == 0 ? "" : Nvml.Err(r);
+        return r == 0;
+    }
 }

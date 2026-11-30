@@ -1,4 +1,4 @@
-
+﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.0.31903.59
@@ -10,6 +10,10 @@ EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Corvite.Hardware", "src\Corvite.Hardware\Corvite.Hardware.csproj", "{A1B2C3D4-0003-4000-8000-000000000003}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Corvite.Tweaks", "src\Corvite.Tweaks\Corvite.Tweaks.csproj", "{A1B2C3D4-0004-4000-8000-000000000004}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{28E82752-1492-4BFA-9CEF-28A9D059B5D6}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Corvite.Tests", "src\Corvite.Tests\Corvite.Tests.csproj", "{1C622AC3-7A93-4AC4-B327-6E5FA8C0E1AA}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -33,5 +37,12 @@ Global
 		{A1B2C3D4-0004-4000-8000-000000000004}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{A1B2C3D4-0004-4000-8000-000000000004}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{A1B2C3D4-0004-4000-8000-000000000004}.Release|Any CPU.Build.0 = Release|Any CPU
+		{1C622AC3-7A93-4AC4-B327-6E5FA8C0E1AA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1C622AC3-7A93-4AC4-B327-6E5FA8C0E1AA}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1C622AC3-7A93-4AC4-B327-6E5FA8C0E1AA}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1C622AC3-7A93-4AC4-B327-6E5FA8C0E1AA}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{1C622AC3-7A93-4AC4-B327-6E5FA8C0E1AA} = {28E82752-1492-4BFA-9CEF-28A9D059B5D6}
 	EndGlobalSection
 EndGlobal

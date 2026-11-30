@@ -9,6 +9,8 @@ Corvite itself is MIT-licensed (see `LICENSE`). It uses:
 | IBM Plex Sans | SIL OFL 1.1 | interface font (bundled) |
 | JetBrains Mono | SIL OFL 1.1 | numbers and code font (bundled) |
 | Tektur | SIL OFL 1.1 | headings font (bundled) |
+| PresentMon (Intel, github.com/GameTechDev/PresentMon) | see `PresentMon-LICENSE.txt` | frame-time capture for the Benchmark page; the unmodified console exe is bundled in release builds and unpacked to `%ProgramData%\Corvite\Tools` together with its licence |
+| System.Diagnostics.EventLog | MIT | reading the Windows System log for the stability watchdog |
 
 NVIDIA NVML (`nvml.dll`) and NVAPI (`nvapi64.dll`) are not redistributed: Corvite loads them from the user's own NVIDIA driver at run time and only if they are present. The NVAPI function ids and the driver-settings structure layout used in `NvApiDrs.cs` come from NVIDIA's public NVAPI header (github.com/NVIDIA/nvapi, MIT licence, Copyright (c) NVIDIA CORPORATION & AFFILIATES); no NVAPI source is copied.
 

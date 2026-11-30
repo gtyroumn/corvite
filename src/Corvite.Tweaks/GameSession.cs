@@ -110,10 +110,11 @@ public sealed class GameSession : IDisposable
         {
             try
             {
-                var prio = (int)SessionSettings.Get("prio");
+                // capped at High: Realtime starves input, audio and the driver's own threads (older versions stored 3 for it)
+                var prio = Math.Clamp((int)SessionSettings.Get("prio"), 0, 2);
                 if (prio > 0)
                 {
-                    p.PriorityClass = prio switch { 1 => ProcessPriorityClass.AboveNormal, 2 => ProcessPriorityClass.High, _ => ProcessPriorityClass.RealTime };
+                    p.PriorityClass = prio == 1 ? ProcessPriorityClass.AboveNormal : ProcessPriorityClass.High;
                     Log.Info($"priority -> {p.PriorityClass}");
                 }
             }

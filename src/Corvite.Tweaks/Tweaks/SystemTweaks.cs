@@ -1,49 +1,81 @@
+using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
 using Corvite.Core.Hardware;
 
 namespace Corvite.Tweaks.Tweaks;
 
-internal static partial class Power
+/// <summary>
+/// Power scheme access through powrprof.dll (the API behind powercfg). Reading a value this way takes microseconds, where every
+/// powercfg call started a process; start-up used to spend seconds on it.
+/// </summary>
+internal static class Power
 {
     public const string Ultimate = "e9a42b02-d5df-448d-aa00-03f14749eb61";
+    public static readonly Guid SubProcessor = new("54533251-82be-4824-96c1-47b60b740d00");
+
+    // processor power settings used by Corvite (powercfg aliases in comments)
+    public static readonly Guid CpMinCores = new("0cc5b647-c1df-4637-891a-dec35c318583");      // CPMINCORES
+    public static readonly Guid ProcThrottleMin = new("893dee8e-2bef-41e0-89c6-b55d0929964c"); // PROCTHROTTLEMIN
+    public static readonly Guid PerfBoostMode = new("be337238-0d82-4146-a960-4f3749d470c7");   // PERFBOOSTMODE
+    public static readonly Guid PerfEpp = new("36687f9e-e3a5-4dbf-b1dc-15eb381c6863");         // PERFEPP
+
+    [DllImport("powrprof.dll")] private static extern uint PowerGetActiveScheme(IntPtr root, out IntPtr guid);
+    [DllImport("powrprof.dll")] private static extern uint PowerSetActiveScheme(IntPtr root, ref Guid scheme);
+    [DllImport("powrprof.dll")] private static extern uint PowerReadACValueIndex(IntPtr root, ref Guid scheme, ref Guid sub, ref Guid setting, out uint v);
+    [DllImport("powrprof.dll")] private static extern uint PowerReadDCValueIndex(IntPtr root, ref Guid scheme, ref Guid sub, ref Guid setting, out uint v);
+    [DllImport("powrprof.dll")] private static extern uint PowerWriteACValueIndex(IntPtr root, ref Guid scheme, ref Guid sub, ref Guid setting, uint v);
+    [DllImport("powrprof.dll")] private static extern uint PowerWriteDCValueIndex(IntPtr root, ref Guid scheme, ref Guid sub, ref Guid setting, uint v);
+    [DllImport("kernel32.dll")] private static extern IntPtr LocalFree(IntPtr p);
 
     public static string? ActiveGuid()
     {
-        var r = Proc.Run("powercfg", "/getactivescheme");
-        var m = GuidRx().Match(r.Out);
-        return m.Success ? m.Value.ToLowerInvariant() : null;
+        try
+        {
+            if (PowerGetActiveScheme(IntPtr.Zero, out var p) != 0 || p == IntPtr.Zero) return null;
+            try { return Marshal.PtrToStructure<Guid>(p).ToString(); }
+            finally { LocalFree(p); }
+        }
+        catch { return null; }
     }
 
-    /// <summary>Returns (ac, dc) of a setting of the given scheme. Locale independent: only hex values are parsed; AC is second to last, DC last.</summary>
-    public static (int Ac, int Dc)? Query(string scheme, string sub, string setting)
+    public static bool SetActive(string scheme)
     {
-        var r = Proc.Run("powercfg", $"/query {scheme} {sub} {setting}");
-        if (!r.Ok) return null;
-        var hex = HexRx().Matches(r.Out).Select(m => Convert.ToInt32(m.Groups[1].Value, 16)).ToList();
-        if (hex.Count < 2) return null;
-        return (hex[^2], hex[^1]);
+        if (!Guid.TryParse(scheme, out var g)) return false;
+        return PowerSetActiveScheme(IntPtr.Zero, ref g) == 0;
     }
 
-    public static bool SetBoth(string scheme, string sub, string setting, int ac, int dc)
+    /// <summary>(ac, dc) of a processor setting in the given scheme.</summary>
+    public static (int Ac, int Dc)? Query(string scheme, Guid setting)
     {
-        var a = Proc.Run("powercfg", $"/setacvalueindex {scheme} {sub} {setting} {ac}");
-        var d = Proc.Run("powercfg", $"/setdcvalueindex {scheme} {sub} {setting} {dc}");
-        var s = Proc.Run("powercfg", $"/setactive {scheme}");
-        return a.Ok && d.Ok && s.Ok;
+        if (!Guid.TryParse(scheme, out var g)) return null;
+        var sub = SubProcessor;
+        if (PowerReadACValueIndex(IntPtr.Zero, ref g, ref sub, ref setting, out var ac) != 0) return null;
+        if (PowerReadDCValueIndex(IntPtr.Zero, ref g, ref sub, ref setting, out var dc) != 0) return null;
+        return ((int)ac, (int)dc);
     }
 
-    [GeneratedRegex(@"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")]
-    private static partial Regex GuidRx();
-
-    [GeneratedRegex(@"0x([0-9a-fA-F]{8})")]
-    private static partial Regex HexRx();
+    /// <summary>Writes the AC value and (when given) the DC value, then re-activates the scheme if it is the active one so the change takes effect.</summary>
+    public static bool Set(string scheme, Guid setting, int ac, int? dc)
+    {
+        if (!Guid.TryParse(scheme, out var g)) return false;
+        var sub = SubProcessor;
+        var ok = PowerWriteACValueIndex(IntPtr.Zero, ref g, ref sub, ref setting, (uint)ac) == 0;
+        if (dc is int d) ok &= PowerWriteDCValueIndex(IntPtr.Zero, ref g, ref sub, ref setting, (uint)d) == 0;
+        if (ok && string.Equals(ActiveGuid(), g.ToString(), StringComparison.OrdinalIgnoreCase)) ok &= PowerSetActiveScheme(IntPtr.Zero, ref g) == 0;
+        return ok;
+    }
 }
 
-/// <summary>Ultimate Performance power plan. The previous plan is remembered and brought back on Off / Restore.</summary>
-internal sealed class PlanTweak : ITweak
+/// <summary>
+/// Ultimate Performance power plan. The previous plan is remembered and brought back on Off / Restore.
+/// Not offered on dual-CCD Ryzen X3D: AMD's driver needs the Balanced plan to keep games on the V-Cache cores.
+/// </summary>
+internal sealed class PlanTweak : ITweak, IConditionalTweak
 {
     public string Id => "plan";
     public bool RequiresReboot => false;
+
+    public bool IsApplicable(HardwareInfo hw) => !CpuTraits.IsDualCcdX3d(hw.CpuName);
 
     public double? Read()
     {
@@ -67,16 +99,15 @@ internal sealed class PlanTweak : ITweak
         var ours = StateStore.Get("plan.ours");
         if (cur != null && cur != ours && cur != Power.Ultimate) StateStore.Set("plan.prev", cur);
 
-        var r = Proc.Run("powercfg", $"/setactive {Power.Ultimate}");
-        if (r.Ok) { StateStore.Set("plan.ours", Power.Ultimate); return TweakResult.Success; }
+        if (Power.SetActive(Power.Ultimate)) { StateStore.Set("plan.ours", Power.Ultimate); return TweakResult.Success; }
+        if (ours != null && Power.SetActive(ours)) return TweakResult.Success;
 
-        // The scheme is hidden until it is duplicated once.
+        // The scheme is hidden until it is duplicated once (rare, so the console tool is fine here).
         var d = Proc.Run("powercfg", $"/duplicatescheme {Power.Ultimate}");
-        var m = System.Text.RegularExpressions.Regex.Match(d.Out, @"[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}");
+        var m = Regex.Match(d.Out, @"[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}");
         if (!d.Ok || !m.Success) return TweakResult.Fail("powercfg: " + (d.Err + d.Out).Trim());
         var id = m.Value.ToLowerInvariant();
-        r = Proc.Run("powercfg", $"/setactive {id}");
-        if (!r.Ok) return TweakResult.Fail("powercfg: " + (r.Err + r.Out).Trim());
+        if (!Power.SetActive(id)) return TweakResult.Fail("could not activate the Ultimate Performance plan");
         StateStore.Set("plan.ours", id);
         return TweakResult.Success;
     }
@@ -84,35 +115,42 @@ internal sealed class PlanTweak : ITweak
     public TweakResult Restore(string captured)
     {
         if (string.IsNullOrWhiteSpace(captured)) return TweakResult.Success;
-        var r = Proc.Run("powercfg", $"/setactive {captured}");
-        return r.Ok ? TweakResult.Success : TweakResult.Fail("powercfg: " + (r.Err + r.Out).Trim());
+        return Power.SetActive(captured) ? TweakResult.Success : TweakResult.Fail("could not activate power plan " + captured);
     }
 }
 
-/// <summary>Setting inside the active power scheme (core parking, minimum processor state).</summary>
-internal sealed class PowerValueTweak : ITweak
+/// <summary>
+/// Processor setting inside the active power scheme (core parking, minimum state, boost mode, energy preference).
+/// acOnly: only the plugged-in value is changed, battery behaviour stays as Windows set it.
+/// </summary>
+internal sealed class PowerValueTweak : ITweak, IConditionalTweak
 {
-    private readonly string _setting;
+    private readonly Guid _setting;
     private readonly Func<double, int> _toIndex;
     private readonly Func<int, double> _fromIndex;
+    private readonly bool _acOnly;
+    private readonly Func<HardwareInfo, bool>? _applies;
     public string Id { get; }
     public bool RequiresReboot => false;
 
-    public PowerValueTweak(string id, string setting, Func<double, int> toIndex, Func<int, double> fromIndex)
-    { Id = id; _setting = setting; _toIndex = toIndex; _fromIndex = fromIndex; }
+    public PowerValueTweak(string id, Guid setting, Func<double, int> toIndex, Func<int, double> fromIndex,
+                           bool acOnly = false, Func<HardwareInfo, bool>? applies = null)
+    { Id = id; _setting = setting; _toIndex = toIndex; _fromIndex = fromIndex; _acOnly = acOnly; _applies = applies; }
+
+    public bool IsApplicable(HardwareInfo hw) => _applies?.Invoke(hw) ?? true;
 
     public double? Read()
     {
         var g = Power.ActiveGuid();
         if (g == null) return null;
-        var q = Power.Query(g, "SUB_PROCESSOR", _setting);
+        var q = Power.Query(g, _setting);
         return q == null ? null : _fromIndex(q.Value.Ac);
     }
 
     public string Capture()
     {
         var g = Power.ActiveGuid();
-        var q = g == null ? null : Power.Query(g, "SUB_PROCESSOR", _setting);
+        var q = g == null ? null : Power.Query(g, _setting);
         return q == null || g == null ? "" : $"{g}|{q.Value.Ac}|{q.Value.Dc}";
     }
 
@@ -121,14 +159,14 @@ internal sealed class PowerValueTweak : ITweak
         var g = Power.ActiveGuid();
         if (g == null) return TweakResult.Fail("no active power scheme");
         var idx = _toIndex(value);
-        return Power.SetBoth(g, "SUB_PROCESSOR", _setting, idx, idx) ? TweakResult.Success : TweakResult.Fail("powercfg failed");
+        return Power.Set(g, _setting, idx, _acOnly ? null : idx) ? TweakResult.Success : TweakResult.Fail("power setting could not be written");
     }
 
     public TweakResult Restore(string captured)
     {
         var p = captured.Split('|');
         if (p.Length != 3 || !int.TryParse(p[1], out var ac) || !int.TryParse(p[2], out var dc)) return TweakResult.Success;
-        return Power.SetBoth(p[0], "SUB_PROCESSOR", _setting, ac, dc) ? TweakResult.Success : TweakResult.Fail("powercfg failed");
+        return Power.Set(p[0], _setting, ac, dc) ? TweakResult.Success : TweakResult.Fail("power setting could not be written");
     }
 }
 

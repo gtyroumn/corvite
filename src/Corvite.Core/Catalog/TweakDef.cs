@@ -1,6 +1,6 @@
 namespace Corvite.Core.Catalog;
 
-public enum Section { Overview, Hardware, Windows, Cpu, Gpu, Memory, RamTimings, Network, Background }
+public enum Section { Overview, Hardware, Benchmark, Windows, Cpu, Gpu, Memory, RamTimings, Network, Background }
 
 public enum TweakKind { Toggle, Slider }
 
@@ -39,7 +39,8 @@ public sealed record TweakDef(
     string? UnitKey = null,
     bool ShowPlus = false,
     int LabelCount = 0,          // sliders with named levels (game process priority)
-    double DefaultValue = 0)
+    double DefaultValue = 0,
+    double RiskScale = 1)        // sliders: how much of the slider position counts as risk (0 = always green)
 {
     public bool IsToggle => Kind == TweakKind.Toggle;
 }

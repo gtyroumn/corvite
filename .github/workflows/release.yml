@@ -24,6 +24,25 @@ jobs:
           $v = '${{ github.ref_name }}'.TrimStart('v')
           "version=$v" >> $env:GITHUB_OUTPUT
 
+      # PresentMon (GameTechDev/PresentMon) for the Benchmark page. Pinned release; the asset is looked up by name pattern and its
+      # licence file is taken from the same tag, so the bundled copy always ships with its own licence text.
+      - name: Bundle PresentMon
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = 'v2.3.1'
+          $h = @{ Authorization = "Bearer $env:GH_TOKEN"; 'X-GitHub-Api-Version' = '2022-11-28' }
+          $rel = Invoke-RestMethod "https://api.github.com/repos/GameTechDev/PresentMon/releases/tags/$tag" -Headers $h
+          $asset = $rel.assets | Where-Object { $_.name -match '^PresentMon-[\d.]+-x64\.exe$' } | Select-Object -First 1
+          if (-not $asset) { throw "PresentMon console exe not found in release $tag" }
+          New-Item -ItemType Directory -Force src/Corvite.App/Tools | Out-Null
+          Invoke-WebRequest $asset.browser_download_url -OutFile src/Corvite.App/Tools/PresentMon.exe
+          "PresentMon $tag ($($asset.name)) sha256 $((Get-FileHash src/Corvite.App/Tools/PresentMon.exe -Algorithm SHA256).Hash)"
+          $lic = Invoke-RestMethod "https://api.github.com/repos/GameTechDev/PresentMon/license?ref=$tag" -Headers $h
+          [IO.File]::WriteAllBytes("$PWD/src/Corvite.App/Tools/PresentMon-LICENSE.txt", [Convert]::FromBase64String($lic.content))
+          "PresentMon licence: $($lic.license.spdx_id)"
+
       - name: Publish (self-contained, single file)
         run: >
           dotnet publish src/Corvite.App/Corvite.App.csproj -c Release -r win-x64 --self-contained true
@@ -36,7 +55,7 @@ jobs:
           New-Item -ItemType Directory -Force dist | Out-Null
           # the installer is the same single file: started as Corvite-Setup.exe it shows the install window and copies itself
           Copy-Item publish\Corvite.exe dist\Corvite-Setup.exe
-          Compress-Archive -Path publish\Corvite.exe, LICENSE, THIRD-PARTY-NOTICES.md -DestinationPath dist\Corvite-portable-win-x64.zip
+          Compress-Archive -Path publish\Corvite.exe, LICENSE, THIRD-PARTY-NOTICES.md, src\Corvite.App\Tools\PresentMon-LICENSE.txt -DestinationPath dist\Corvite-portable-win-x64.zip
 
       - name: Publish release
         uses: softprops/action-gh-release@v2

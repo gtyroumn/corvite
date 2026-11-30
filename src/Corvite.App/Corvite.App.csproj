@@ -31,6 +31,13 @@
     <EmbeddedResource Include="..\..\THIRD-PARTY-NOTICES.md" LogicalName="THIRD-PARTY-NOTICES.md"/>
   </ItemGroup>
 
+  <!-- PresentMon (Intel, open source) for the Benchmark page: the release workflow downloads it into Tools\ before publishing;
+       a build from source works without it (the page then explains where to put the exe) -->
+  <ItemGroup Condition="Exists('Tools\PresentMon.exe')">
+    <EmbeddedResource Include="Tools\PresentMon.exe" LogicalName="PresentMon.exe" />
+    <EmbeddedResource Include="Tools\PresentMon-LICENSE.txt" LogicalName="PresentMon-LICENSE.txt" Condition="Exists('Tools\PresentMon-LICENSE.txt')" />
+  </ItemGroup>
+
   <ItemGroup>
     <Resource Include="Assets\**\*" Exclude="Assets\corvite.ico" />
     <Resource Include="Assets\corvite.ico" />

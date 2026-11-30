@@ -241,11 +241,11 @@
   <data name="tw.g_roll.stab" xml:space="preserve"><value>Protects against crashes</value></data>
   <data name="tw.g_roll.sub" xml:space="preserve"><value>Settings revert if the threshold is exceeded</value></data>
   <data name="tw.g_roll.temp" xml:space="preserve"><value>Limits heating</value></data>
-  <data name="tw.g_temp.desc" xml:space="preserve"><value>The temperature at which the rollback triggers. Keep it below your hardware's factory throttling limit.</value></data>
+  <data name="tw.g_temp.desc" xml:space="preserve"><value>When the graphics core stays at or above this temperature, Corvite undoes the newest overclock. The processor has its own limit taken from its specification (Tjmax − 3 °C), so a Ryzen 7000 at 95 °C or a Core i9 at 100 °C is not treated as overheating.</value></data>
   <data name="tw.g_temp.lat" xml:space="preserve"><value>No change</value></data>
-  <data name="tw.g_temp.name" xml:space="preserve"><value>Rollback temperature threshold</value></data>
+  <data name="tw.g_temp.name" xml:space="preserve"><value>GPU rollback temperature</value></data>
   <data name="tw.g_temp.stab" xml:space="preserve"><value>Protects against crashes</value></data>
-  <data name="tw.g_temp.sub" xml:space="preserve"><value>Higher value, later the protection triggers</value></data>
+  <data name="tw.g_temp.sub" xml:space="preserve"><value>Graphics card core temperature that triggers a rollback</value></data>
   <data name="tw.g_temp.temp" xml:space="preserve"><value>Limits heating</value></data>
   <data name="tw.g_temp.unit" xml:space="preserve"><value>°C</value></data>
   <data name="tw.gamemode.desc" xml:space="preserve"><value>Windows gives the game more CPU time and does not start driver updates while you play.</value></data>
@@ -365,12 +365,11 @@
   <data name="tw.ppt.sub" xml:space="preserve"><value>How many watts the CPU can sustain</value></data>
   <data name="tw.ppt.temp" xml:space="preserve"><value>+5…+15 °C</value></data>
   <data name="tw.ppt.unit" xml:space="preserve"><value>%</value></data>
-  <data name="tw.prio.desc" xml:space="preserve"><value>The game gets cores before background programs. "Realtime" can block input and disk, so the app does not recommend going above "High".</value></data>
+  <data name="tw.prio.desc" xml:space="preserve"><value>The game gets CPU time before background programs. The slider stops at "High": "Realtime" starves input, sound and the graphics driver and makes games stutter.</value></data>
   <data name="tw.prio.lat" xml:space="preserve"><value>Lower</value></data>
   <data name="tw.prio.lbl0" xml:space="preserve"><value>Normal</value></data>
   <data name="tw.prio.lbl1" xml:space="preserve"><value>Above normal</value></data>
   <data name="tw.prio.lbl2" xml:space="preserve"><value>High</value></data>
-  <data name="tw.prio.lbl3" xml:space="preserve"><value>Realtime</value></data>
   <data name="tw.prio.name" xml:space="preserve"><value>Game process priority</value></data>
   <data name="tw.prio.stab" xml:space="preserve"><value>Higher under heavy load</value></data>
   <data name="tw.prio.sub" xml:space="preserve"><value>Who gets CPU time first</value></data>
@@ -784,4 +783,111 @@
   <data name="un_t" xml:space="preserve"><value>Uninstall</value></data>
   <data name="un_d" xml:space="preserve"><value>The uninstall window opens. There you can first restore the original Windows settings and, if you want, delete Corvite's data (settings copy, log).</value></data>
   <data name="un_b" xml:space="preserve"><value>Uninstall Corvite…</value></data>
+  <data name="n_bench" xml:space="preserve"><value>Benchmark</value></data>
+  <data name="d_bench" xml:space="preserve"><value>Measure FPS before and after a change in the same game scene, then keep it or undo it</value></data>
+  <data name="tw.bmode.name" xml:space="preserve"><value>Processor boost mode</value></data>
+  <data name="tw.bmode.sub" xml:space="preserve"><value>How eagerly the CPU raises its clock (plugged in)</value></data>
+  <data name="tw.bmode.desc" xml:space="preserve"><value>A Windows power setting that is normally hidden. "Aggressive" lets the CPU boost as soon as there is load, "Off" keeps it at base clock: cool and quiet, but slower. Only the plugged-in value is changed; battery behaviour stays as it was.</value></data>
+  <data name="tw.bmode.note" xml:space="preserve"><value>Works without any driver: Windows exposes this setting to every program.</value></data>
+  <data name="tw.bmode.stab" xml:space="preserve"><value>No change</value></data>
+  <data name="tw.bmode.lat" xml:space="preserve"><value>Lower with Aggressive</value></data>
+  <data name="tw.bmode.temp" xml:space="preserve"><value>Aggressive: +2…+6 °C under light load</value></data>
+  <data name="tw.bmode.lbl0" xml:space="preserve"><value>Off</value></data>
+  <data name="tw.bmode.lbl1" xml:space="preserve"><value>On (Windows default)</value></data>
+  <data name="tw.bmode.lbl2" xml:space="preserve"><value>Aggressive</value></data>
+  <data name="tw.epp.name" xml:space="preserve"><value>Energy preference: performance</value></data>
+  <data name="tw.epp.sub" xml:space="preserve"><value>Hint to the CPU: speed or power saving (plugged in)</value></data>
+  <data name="tw.epp.desc" xml:space="preserve"><value>Energy Performance Preference tells modern Intel (6th gen and newer) and AMD (Ryzen 3000 and newer) processors how to trade speed for power. 100% = always prefer speed, 0% = prefer saving power. Only the plugged-in value is changed.</value></data>
+  <data name="tw.epp.stab" xml:space="preserve"><value>Slightly higher at 80–100%</value></data>
+  <data name="tw.epp.lat" xml:space="preserve"><value>Lower</value></data>
+  <data name="tw.epp.temp" xml:space="preserve"><value>+1…+4 °C at idle</value></data>
+  <data name="tw.epp.unit" xml:space="preserve"><value>%</value></data>
+  <data name="tw.gcap.name" xml:space="preserve"><value>Efficiency mode (clock cap)</value></data>
+  <data name="tw.gcap.sub" xml:space="preserve"><value>Caps the graphics clock below the maximum boost</value></data>
+  <data name="tw.gcap.desc" xml:space="preserve"><value>Locks the highest GPU clock N% under the card's maximum. The card then runs at a lower voltage: noticeably less power, heat and fan noise for a few percent of FPS. Combine it with a core offset to keep the clock while lowering the voltage. Resets after a reboot.</value></data>
+  <data name="tw.gcap.note" xml:space="preserve"><value>Good for laptops, small cases and games that already hit your monitor's refresh rate.</value></data>
+  <data name="tw.gcap.stab" xml:space="preserve"><value>Higher</value></data>
+  <data name="tw.gcap.lat" xml:space="preserve"><value>Slightly higher</value></data>
+  <data name="tw.gcap.temp" xml:space="preserve"><value>−5…−15 °C, quieter fans</value></data>
+  <data name="tw.gcap.unit" xml:space="preserve"><value>% below max</value></data>
+  <data name="lock.x3d" xml:space="preserve"><value>not for X3D</value></data>
+  <data name="x3d.why" xml:space="preserve"><value>Dual-CCD Ryzen X3D: AMD's driver keeps games on the cores with the extra cache by parking the others, and it needs the Balanced plan for that. Ultimate Performance and "all cores awake" would undo it and cost FPS.</value></data>
+  <data name="ai.h.x3d" xml:space="preserve"><value>Your Ryzen X3D has two CCDs. Keep the Balanced power plan, install the latest AMD chipset driver and keep Xbox Game Bar: together they move games to the V-Cache cores. Corvite leaves core parking and the power plan alone on this CPU.</value></data>
+  <data name="wd.limits" xml:space="preserve"><value>Limits on this PC: processor {0} °C · graphics core {1} °C · GPU hot spot {2} °C. Only overclock changes are rolled back (GPU power/clocks, boost mode, energy preference, minimum state), newest first.</value></data>
+  <data name="wd.tdr" xml:space="preserve"><value>Graphics driver was reset: GPU overclock rolled back</value></data>
+  <data name="wd.whea" xml:space="preserve"><value>Windows logged a hardware error after the last change. If you overclocked the CPU or RAM in BIOS, step back one level.</value></data>
+  <data name="wd.last" xml:space="preserve"><value>After the last GPU overclock Windows logged "{1}" ({0}). The offsets are already gone after the restart; use a lower value or let the scanner find a stable one.</value></data>
+  <data name="wd.ev.HardwareError" xml:space="preserve"><value>hardware errors</value></data>
+  <data name="wd.ev.UnexpectedRestart" xml:space="preserve"><value>unexpected restart</value></data>
+  <data name="wd.ev.DriverReset" xml:space="preserve"><value>graphics driver reset</value></data>
+  <data name="wd.ev.NvidiaError" xml:space="preserve"><value>NVIDIA driver error</value></data>
+  <data name="gt.t" xml:space="preserve"><value>WHAT LIMITS THE GRAPHICS CARD</value></data>
+  <data name="gt.clock" xml:space="preserve"><value>Clock / max</value></data>
+  <data name="gt.load" xml:space="preserve"><value>Load</value></data>
+  <data name="gt.temp" xml:space="preserve"><value>Core</value></data>
+  <data name="gt.power" xml:space="preserve"><value>Power / limit</value></data>
+  <data name="gt.lim" xml:space="preserve"><value>Held back by:</value></data>
+  <data name="gt.lim.Unknown" xml:space="preserve"><value>unknown</value></data>
+  <data name="gt.lim.Idle" xml:space="preserve"><value>nothing (idle)</value></data>
+  <data name="gt.lim.Power" xml:space="preserve"><value>power limit</value></data>
+  <data name="gt.lim.Thermal" xml:space="preserve"><value>temperature</value></data>
+  <data name="gt.lim.Voltage" xml:space="preserve"><value>voltage (top of the boost curve)</value></data>
+  <data name="gt.lim.Other" xml:space="preserve"><value>driver setting</value></data>
+  <data name="gt.hint.Unknown" xml:space="preserve"><value>The driver does not report it on this card.</value></data>
+  <data name="gt.hint.Idle" xml:space="preserve"><value>Start a game to see what limits the card under load.</value></data>
+  <data name="gt.hint.Power" xml:space="preserve"><value>A higher power limit helps here; a clock offset alone will not.</value></data>
+  <data name="gt.hint.Thermal" xml:space="preserve"><value>Better airflow or a fan curve helps; overclocking will only make it throttle sooner. Efficiency mode lowers the heat.</value></data>
+  <data name="gt.hint.Voltage" xml:space="preserve"><value>The card runs at full boost. A core offset is what adds clock now.</value></data>
+  <data name="gt.hint.Other" xml:space="preserve"><value>A clock lock or an application setting is active.</value></data>
+  <data name="gt.sc.t" xml:space="preserve"><value>Core clock scanner</value></data>
+  <data name="gt.sc.d" xml:space="preserve"><value>Start a game (or a benchmark) first. Corvite raises the core offset by 15 MHz every 60 seconds of real load and watches for driver resets and NVIDIA errors. It stops at the first sign of trouble and suggests the last good step minus 30 MHz. A crash during the scan is harmless: the driver drops the offset.</value></data>
+  <data name="gt.sc.start" xml:space="preserve"><value>Start scan</value></data>
+  <data name="gt.sc.cancel" xml:space="preserve"><value>Stop</value></data>
+  <data name="gt.sc.use" xml:space="preserve"><value>Put on the slider</value></data>
+  <data name="gt.sc.result" xml:space="preserve"><value>Stable result: +{0} MHz core offset</value></data>
+  <data name="gt.sc.step" xml:space="preserve"><value>Testing +{0} MHz · {1} of {2} s under load</value></data>
+  <data name="gt.sc.lowload" xml:space="preserve"><value>load is low, time is not counted</value></data>
+  <data name="gt.sc.needgame" xml:space="preserve"><value>No game detected. Start a game in fullscreen, wait a few seconds, then start the scan.</value></data>
+  <data name="gt.sc.pending" xml:space="preserve"><value>Value set on the core offset slider. Press Apply to use it.</value></data>
+  <data name="gt.sc.stop.Ceiling" xml:space="preserve"><value>Reached the highest value that is reasonable for this card without problems.</value></data>
+  <data name="gt.sc.stop.DriverTrouble" xml:space="preserve"><value>The driver reset or reported an error: the previous step is the limit.</value></data>
+  <data name="gt.sc.stop.GameClosed" xml:space="preserve"><value>The game was closed: result is based on the steps that finished.</value></data>
+  <data name="gt.sc.stop.Cancelled" xml:space="preserve"><value>Scan stopped. The original offset is back.</value></data>
+  <data name="gt.sc.stop.Unsupported" xml:space="preserve"><value>This card or driver does not allow a core offset.</value></data>
+  <data name="bn.nogame" xml:space="preserve"><value>No game is running at the moment.</value></data>
+  <data name="bn.kept" xml:space="preserve"><value>Changes kept. The new result is now the reference (A).</value></data>
+  <data name="bn.rolled" xml:space="preserve"><value>Last change undone.</value></data>
+  <data name="bn.countdown" xml:space="preserve"><value>Switch to the game: capture starts in {0} s</value></data>
+  <data name="bn.capturing" xml:space="preserve"><value>Capturing… {0} s left. Keep playing the same scene.</value></data>
+  <data name="bn.a_done" xml:space="preserve"><value>Run A saved. Now apply the changes you want to test and capture run B in the same scene.</value></data>
+  <data name="bn.b_done" xml:space="preserve"><value>Run B saved. Compare the results below.</value></data>
+  <data name="bn.cancelled" xml:space="preserve"><value>Capture cancelled.</value></data>
+  <data name="bn.fail" xml:space="preserve"><value>Capture failed: </value></data>
+  <data name="bn.avg" xml:space="preserve"><value>Average FPS</value></data>
+  <data name="bn.low1" xml:space="preserve"><value>1% low FPS</value></data>
+  <data name="bn.low01" xml:space="preserve"><value>0.1% low FPS</value></data>
+  <data name="bn.p99" xml:space="preserve"><value>Frame time, 99th percentile</value></data>
+  <data name="bn.gpubusy" xml:space="preserve"><value>GPU busy</value></data>
+  <data name="bn.gpubound" xml:space="preserve"><value>limited by the GPU</value></data>
+  <data name="bn.cpubound" xml:space="preserve"><value>limited by the CPU / game</value></data>
+  <data name="bn.noise" xml:space="preserve"><value>Run noise</value></data>
+  <data name="bn.v.better" xml:space="preserve"><value>Real improvement: average {0}%, 1% lows {1}%. Worth keeping on this PC.</value></data>
+  <data name="bn.v.worse" xml:space="preserve"><value>Slower than before ({0}%). Undoing the change is recommended.</value></data>
+  <data name="bn.v.same" xml:space="preserve"><value>No measurable difference: the change is within the run noise (±{0}%).</value></data>
+  <data name="bn.missing" xml:space="preserve"><value>PresentMon is not found. The release build includes it; for a build from source, put PresentMon's console exe next to Corvite.exe or into %ProgramData%\Corvite\Tools.</value></data>
+  <data name="bn.how" xml:space="preserve"><value>1. Start the game and stand in a repeatable spot (or run its built-in benchmark).  2. Capture A.  3. Apply the changes you want to test.  4. Capture B in the same spot.  Corvite uses Intel PresentMon: it reads frame times from Windows, nothing is injected into the game.</value></data>
+  <data name="bn.game" xml:space="preserve"><value>Game process (exe name)</value></data>
+  <data name="bn.detect" xml:space="preserve"><value>Detected game</value></data>
+  <data name="bn.len" xml:space="preserve"><value>Duration</value></data>
+  <data name="bn.capA" xml:space="preserve"><value>Capture A (before)</value></data>
+  <data name="bn.capB" xml:space="preserve"><value>Capture B (after)</value></data>
+  <data name="bn.cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="bn.clear" xml:space="preserve"><value>Clear</value></data>
+  <data name="bn.chart" xml:space="preserve"><value>FRAME TIME (LOWER IS BETTER)</value></data>
+  <data name="bn.a" xml:space="preserve"><value>A · before</value></data>
+  <data name="bn.b" xml:space="preserve"><value>B · after</value></data>
+  <data name="bn.budget" xml:space="preserve"><value>dashed line: frame time of the average FPS</value></data>
+  <data name="bn.metric" xml:space="preserve"><value>Metric</value></data>
+  <data name="bn.keep" xml:space="preserve"><value>Keep changes</value></data>
+  <data name="bn.back" xml:space="preserve"><value>Undo last change</value></data>
 </root>

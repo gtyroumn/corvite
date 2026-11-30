@@ -8,7 +8,7 @@ namespace Corvite.Hardware;
 public sealed record SensorSample(
     double? CpuTemp, double? CpuLoad, double? CpuClockMhz, double? CpuPowerW,
     double? GpuTemp, double? GpuLoad, double? GpuCoreMhz, double? GpuMemMhz, double? GpuVramMb,
-    double RamUsedGb, double RamTotalGb, bool TempFromAcpi);
+    double RamUsedGb, double RamTotalGb, bool TempFromAcpi, double? GpuHotspot = null);
 
 /// <summary>
 /// Live monitoring (TZ 2): LibreHardwareMonitor for CPU/GPU, GlobalMemoryStatusEx for RAM,
@@ -41,7 +41,7 @@ public sealed class SensorService : IDisposable
     private SensorSample Read()
     {
         double? cpuT = null, cpuL = null, cpuC = null, cpuP = null;
-        double? gT = null, gL = null, gC = null, gM = null, gV = null;
+        double? gT = null, gL = null, gC = null, gM = null, gV = null, gH = null;
         var gpuRank = -1;
 
         foreach (var hw in _pc.Hardware)
@@ -67,6 +67,7 @@ public sealed class SensorService : IDisposable
                 gpuRank = rank;
                 gT = Pick(sensors.Where(s => s.SensorType == SensorType.Temperature), "GPU Core")
                      ?? sensors.Where(s => s.SensorType == SensorType.Temperature).Select(s => (double?)s.Value).FirstOrDefault();
+                gH = Pick(sensors.Where(s => s.SensorType == SensorType.Temperature), "GPU Hot Spot", "GPU Hotspot");
                 gL = Pick(sensors.Where(s => s.SensorType == SensorType.Load), "GPU Core", "D3D 3D")
                      ?? sensors.Where(s => s.SensorType == SensorType.Load).Select(s => (double?)s.Value).FirstOrDefault();
                 gC = Pick(sensors.Where(s => s.SensorType == SensorType.Clock), "GPU Core");
@@ -79,7 +80,7 @@ public sealed class SensorService : IDisposable
         if (cpuT == null) { cpuT = AcpiTemp(); acpi = cpuT != null; }
 
         var (used, total) = Ram();
-        return new SensorSample(cpuT, cpuL, cpuC, cpuP, gT, gL, gC, gM, gV, used, total, acpi);
+        return new SensorSample(cpuT, cpuL, cpuC, cpuP, gT, gL, gC, gM, gV, used, total, acpi, gH);
     }
 
     /// <summary>First sensor whose name matches the given names in priority order (exact, then contains).</summary>

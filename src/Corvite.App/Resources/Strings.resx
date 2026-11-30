@@ -241,11 +241,11 @@
   <data name="tw.g_roll.stab" xml:space="preserve"><value>Защищает от сбоев</value></data>
   <data name="tw.g_roll.sub" xml:space="preserve"><value>Параметры вернутся, если превышен порог</value></data>
   <data name="tw.g_roll.temp" xml:space="preserve"><value>Ограничивает нагрев</value></data>
-  <data name="tw.g_temp.desc" xml:space="preserve"><value>Температура, при которой сработает откат. Оставляйте ниже заводского предела троттлинга вашего железа.</value></data>
+  <data name="tw.g_temp.desc" xml:space="preserve"><value>Если ядро видеокарты держится на этой температуре или выше, Corvite отменяет последний разгон. У процессора свой предел из его спецификации (Tjmax − 3 °C), поэтому Ryzen 7000 при 95 °C или Core i9 при 100 °C не считаются перегретыми.</value></data>
   <data name="tw.g_temp.lat" xml:space="preserve"><value>Без изменений</value></data>
-  <data name="tw.g_temp.name" xml:space="preserve"><value>Порог температуры для отката</value></data>
+  <data name="tw.g_temp.name" xml:space="preserve"><value>Температура отката для видеокарты</value></data>
   <data name="tw.g_temp.stab" xml:space="preserve"><value>Защищает от сбоев</value></data>
-  <data name="tw.g_temp.sub" xml:space="preserve"><value>Выше значение, позже сработает защита</value></data>
+  <data name="tw.g_temp.sub" xml:space="preserve"><value>Температура ядра GPU, при которой срабатывает откат</value></data>
   <data name="tw.g_temp.temp" xml:space="preserve"><value>Ограничивает нагрев</value></data>
   <data name="tw.g_temp.unit" xml:space="preserve"><value>°C</value></data>
   <data name="tw.gamemode.desc" xml:space="preserve"><value>Windows отдаёт игре больше процессорного времени и не запускает обновления драйверов во время игры.</value></data>
@@ -365,12 +365,11 @@
   <data name="tw.ppt.sub" xml:space="preserve"><value>Сколько ватт процессор может держать долго</value></data>
   <data name="tw.ppt.temp" xml:space="preserve"><value>+5…+15 °C</value></data>
   <data name="tw.ppt.unit" xml:space="preserve"><value>%</value></data>
-  <data name="tw.prio.desc" xml:space="preserve"><value>Игра получает ядра раньше фоновых программ. «Реального времени» может заблокировать ввод и диск, поэтому приложение не советует его выше значения «Высокий».</value></data>
+  <data name="tw.prio.desc" xml:space="preserve"><value>Игра получает процессорное время раньше фоновых программ. Ползунок заканчивается на «Высоком»: «Реального времени» отнимает время у ввода, звука и видеодрайвера, и игры начинают подтормаживать.</value></data>
   <data name="tw.prio.lat" xml:space="preserve"><value>Ниже</value></data>
   <data name="tw.prio.lbl0" xml:space="preserve"><value>Обычный</value></data>
   <data name="tw.prio.lbl1" xml:space="preserve"><value>Выше обычного</value></data>
   <data name="tw.prio.lbl2" xml:space="preserve"><value>Высокий</value></data>
-  <data name="tw.prio.lbl3" xml:space="preserve"><value>Реального времени</value></data>
   <data name="tw.prio.name" xml:space="preserve"><value>Приоритет игрового процесса</value></data>
   <data name="tw.prio.stab" xml:space="preserve"><value>Выше при высокой загрузке</value></data>
   <data name="tw.prio.sub" xml:space="preserve"><value>Кто первым получает процессорное время</value></data>
@@ -784,4 +783,111 @@
   <data name="un_t" xml:space="preserve"><value>Удаление программы</value></data>
   <data name="un_d" xml:space="preserve"><value>Откроется окно удаления. В нём можно сначала вернуть исходные настройки Windows и при желании удалить данные Corvite (копию настроек, журнал).</value></data>
   <data name="un_b" xml:space="preserve"><value>Удалить Corvite…</value></data>
+  <data name="n_bench" xml:space="preserve"><value>Замер FPS</value></data>
+  <data name="d_bench" xml:space="preserve"><value>Измерьте FPS до и после изменения в одной и той же сцене игры, затем оставьте его или отмените</value></data>
+  <data name="tw.bmode.name" xml:space="preserve"><value>Режим буста процессора</value></data>
+  <data name="tw.bmode.sub" xml:space="preserve"><value>Насколько охотно CPU поднимает частоту (от сети)</value></data>
+  <data name="tw.bmode.desc" xml:space="preserve"><value>Скрытая настройка электропитания Windows. «Агрессивный» поднимает частоту сразу при нагрузке, «Выкл.» держит базовую частоту: холодно и тихо, но медленнее. Меняется только значение при питании от сети, от батареи всё остаётся как было.</value></data>
+  <data name="tw.bmode.note" xml:space="preserve"><value>Работает без драйвера: Windows открывает эту настройку любой программе.</value></data>
+  <data name="tw.bmode.stab" xml:space="preserve"><value>Без изменений</value></data>
+  <data name="tw.bmode.lat" xml:space="preserve"><value>Ниже в режиме «Агрессивный»</value></data>
+  <data name="tw.bmode.temp" xml:space="preserve"><value>«Агрессивный»: +2…+6 °C при лёгкой нагрузке</value></data>
+  <data name="tw.bmode.lbl0" xml:space="preserve"><value>Выкл.</value></data>
+  <data name="tw.bmode.lbl1" xml:space="preserve"><value>Вкл. (по умолчанию)</value></data>
+  <data name="tw.bmode.lbl2" xml:space="preserve"><value>Агрессивный</value></data>
+  <data name="tw.epp.name" xml:space="preserve"><value>Предпочтение: производительность</value></data>
+  <data name="tw.epp.sub" xml:space="preserve"><value>Подсказка процессору: скорость или экономия (от сети)</value></data>
+  <data name="tw.epp.desc" xml:space="preserve"><value>Energy Performance Preference говорит современным процессорам Intel (6-е поколение и новее) и AMD (Ryzen 3000 и новее), что важнее — скорость или экономия. 100% — всегда скорость, 0% — экономия. Меняется только значение при питании от сети.</value></data>
+  <data name="tw.epp.stab" xml:space="preserve"><value>Чуть выше при 80–100%</value></data>
+  <data name="tw.epp.lat" xml:space="preserve"><value>Ниже</value></data>
+  <data name="tw.epp.temp" xml:space="preserve"><value>+1…+4 °C в простое</value></data>
+  <data name="tw.epp.unit" xml:space="preserve"><value>%</value></data>
+  <data name="tw.gcap.name" xml:space="preserve"><value>Режим эффективности (лимит частоты)</value></data>
+  <data name="tw.gcap.sub" xml:space="preserve"><value>Ограничивает частоту видеокарты ниже максимального буста</value></data>
+  <data name="tw.gcap.desc" xml:space="preserve"><value>Фиксирует верхнюю частоту GPU на N% ниже максимума карты. Карта работает на меньшем напряжении: заметно меньше потребление, нагрев и шум вентиляторов ценой нескольких процентов FPS. Вместе со смещением ядра частота сохраняется, а напряжение падает. Сбрасывается после перезагрузки.</value></data>
+  <data name="tw.gcap.note" xml:space="preserve"><value>Полезно для ноутбуков, компактных корпусов и игр, которые уже упираются в частоту монитора.</value></data>
+  <data name="tw.gcap.stab" xml:space="preserve"><value>Выше</value></data>
+  <data name="tw.gcap.lat" xml:space="preserve"><value>Чуть выше</value></data>
+  <data name="tw.gcap.temp" xml:space="preserve"><value>−5…−15 °C, вентиляторы тише</value></data>
+  <data name="tw.gcap.unit" xml:space="preserve"><value>% ниже макс.</value></data>
+  <data name="lock.x3d" xml:space="preserve"><value>не для X3D</value></data>
+  <data name="x3d.why" xml:space="preserve"><value>Ryzen X3D с двумя CCD: драйвер AMD держит игры на ядрах с дополнительным кешем, «паркуя» остальные, и для этого ему нужна схема «Сбалансированная». «Максимальная производительность» и «все ядра активны» ломают это и снижают FPS.</value></data>
+  <data name="ai.h.x3d" xml:space="preserve"><value>У вашего Ryzen X3D два CCD. Оставьте схему «Сбалансированная», установите свежий чипсетный драйвер AMD и не удаляйте Xbox Game Bar: вместе они переносят игры на ядра с V-Cache. Corvite не трогает парковку ядер и схему питания на этом процессоре.</value></data>
+  <data name="wd.limits" xml:space="preserve"><value>Пределы на этом ПК: процессор {0} °C · ядро видеокарты {1} °C · горячая точка GPU {2} °C. Откатывается только разгон (мощность и частоты GPU, режим буста, предпочтение энергии, минимальное состояние), начиная с последнего.</value></data>
+  <data name="wd.tdr" xml:space="preserve"><value>Видеодрайвер был перезапущен: разгон GPU отменён</value></data>
+  <data name="wd.whea" xml:space="preserve"><value>После последнего изменения Windows записала аппаратную ошибку. Если вы разгоняли процессор или память в BIOS, вернитесь на шаг назад.</value></data>
+  <data name="wd.last" xml:space="preserve"><value>После последнего разгона GPU Windows записала «{1}» ({0}). Смещения уже сброшены перезагрузкой; поставьте значение ниже или дайте сканеру найти стабильное.</value></data>
+  <data name="wd.ev.HardwareError" xml:space="preserve"><value>аппаратные ошибки</value></data>
+  <data name="wd.ev.UnexpectedRestart" xml:space="preserve"><value>неожиданная перезагрузка</value></data>
+  <data name="wd.ev.DriverReset" xml:space="preserve"><value>сброс видеодрайвера</value></data>
+  <data name="wd.ev.NvidiaError" xml:space="preserve"><value>ошибка драйвера NVIDIA</value></data>
+  <data name="gt.t" xml:space="preserve"><value>ЧТО ОГРАНИЧИВАЕТ ВИДЕОКАРТУ</value></data>
+  <data name="gt.clock" xml:space="preserve"><value>Частота / макс.</value></data>
+  <data name="gt.load" xml:space="preserve"><value>Загрузка</value></data>
+  <data name="gt.temp" xml:space="preserve"><value>Ядро</value></data>
+  <data name="gt.power" xml:space="preserve"><value>Мощность / лимит</value></data>
+  <data name="gt.lim" xml:space="preserve"><value>Упирается в:</value></data>
+  <data name="gt.lim.Unknown" xml:space="preserve"><value>неизвестно</value></data>
+  <data name="gt.lim.Idle" xml:space="preserve"><value>ничего (простой)</value></data>
+  <data name="gt.lim.Power" xml:space="preserve"><value>лимит мощности</value></data>
+  <data name="gt.lim.Thermal" xml:space="preserve"><value>температуру</value></data>
+  <data name="gt.lim.Voltage" xml:space="preserve"><value>напряжение (вершина кривой буста)</value></data>
+  <data name="gt.lim.Other" xml:space="preserve"><value>настройку драйвера</value></data>
+  <data name="gt.hint.Unknown" xml:space="preserve"><value>Драйвер не сообщает это для этой карты.</value></data>
+  <data name="gt.hint.Idle" xml:space="preserve"><value>Запустите игру, чтобы увидеть ограничение под нагрузкой.</value></data>
+  <data name="gt.hint.Power" xml:space="preserve"><value>Здесь поможет повышение лимита мощности; одно смещение частоты не поможет.</value></data>
+  <data name="gt.hint.Thermal" xml:space="preserve"><value>Поможет обдув или кривая вентиляторов; разгон лишь раньше включит троттлинг. Режим эффективности снизит нагрев.</value></data>
+  <data name="gt.hint.Voltage" xml:space="preserve"><value>Карта работает на полном бусте. Частоту теперь добавляет смещение ядра.</value></data>
+  <data name="gt.hint.Other" xml:space="preserve"><value>Активна фиксация частоты или настройка приложения.</value></data>
+  <data name="gt.sc.t" xml:space="preserve"><value>Сканер частоты ядра</value></data>
+  <data name="gt.sc.d" xml:space="preserve"><value>Сначала запустите игру (или бенчмарк). Corvite поднимает смещение ядра на 15 МГц за каждые 60 секунд реальной нагрузки и следит за сбросами и ошибками драйвера. При первом сбое он останавливается и предлагает последний удачный шаг минус 30 МГц. Вылет во время сканирования безопасен: драйвер сам сбрасывает смещение.</value></data>
+  <data name="gt.sc.start" xml:space="preserve"><value>Начать сканирование</value></data>
+  <data name="gt.sc.cancel" xml:space="preserve"><value>Остановить</value></data>
+  <data name="gt.sc.use" xml:space="preserve"><value>Поставить на ползунок</value></data>
+  <data name="gt.sc.result" xml:space="preserve"><value>Стабильный результат: смещение ядра +{0} МГц</value></data>
+  <data name="gt.sc.step" xml:space="preserve"><value>Проверка +{0} МГц · {1} из {2} с под нагрузкой</value></data>
+  <data name="gt.sc.lowload" xml:space="preserve"><value>нагрузка низкая, время не засчитывается</value></data>
+  <data name="gt.sc.needgame" xml:space="preserve"><value>Игра не обнаружена. Запустите игру на весь экран, подождите несколько секунд и начните сканирование.</value></data>
+  <data name="gt.sc.pending" xml:space="preserve"><value>Значение выставлено на ползунке смещения ядра. Нажмите «Применить».</value></data>
+  <data name="gt.sc.stop.Ceiling" xml:space="preserve"><value>Достигнуто наибольшее разумное для этой карты значение без проблем.</value></data>
+  <data name="gt.sc.stop.DriverTrouble" xml:space="preserve"><value>Драйвер перезапустился или сообщил об ошибке: предыдущий шаг — предел.</value></data>
+  <data name="gt.sc.stop.GameClosed" xml:space="preserve"><value>Игра закрыта: результат по завершённым шагам.</value></data>
+  <data name="gt.sc.stop.Cancelled" xml:space="preserve"><value>Сканирование остановлено. Исходное смещение возвращено.</value></data>
+  <data name="gt.sc.stop.Unsupported" xml:space="preserve"><value>Эта карта или драйвер не позволяют смещение ядра.</value></data>
+  <data name="bn.nogame" xml:space="preserve"><value>Сейчас игра не запущена.</value></data>
+  <data name="bn.kept" xml:space="preserve"><value>Изменения оставлены. Новый результат теперь эталон (A).</value></data>
+  <data name="bn.rolled" xml:space="preserve"><value>Последнее изменение отменено.</value></data>
+  <data name="bn.countdown" xml:space="preserve"><value>Переключитесь в игру: запись начнётся через {0} с</value></data>
+  <data name="bn.capturing" xml:space="preserve"><value>Запись… осталось {0} с. Играйте в той же сцене.</value></data>
+  <data name="bn.a_done" xml:space="preserve"><value>Замер A сохранён. Примените изменения, которые хотите проверить, и сделайте замер B в той же сцене.</value></data>
+  <data name="bn.b_done" xml:space="preserve"><value>Замер B сохранён. Сравните результаты ниже.</value></data>
+  <data name="bn.cancelled" xml:space="preserve"><value>Запись отменена.</value></data>
+  <data name="bn.fail" xml:space="preserve"><value>Не удалось записать: </value></data>
+  <data name="bn.avg" xml:space="preserve"><value>Средний FPS</value></data>
+  <data name="bn.low1" xml:space="preserve"><value>1% low FPS</value></data>
+  <data name="bn.low01" xml:space="preserve"><value>0,1% low FPS</value></data>
+  <data name="bn.p99" xml:space="preserve"><value>Время кадра, 99-й процентиль</value></data>
+  <data name="bn.gpubusy" xml:space="preserve"><value>Загрузка GPU</value></data>
+  <data name="bn.gpubound" xml:space="preserve"><value>упор в видеокарту</value></data>
+  <data name="bn.cpubound" xml:space="preserve"><value>упор в процессор / игру</value></data>
+  <data name="bn.noise" xml:space="preserve"><value>Разброс замера</value></data>
+  <data name="bn.v.better" xml:space="preserve"><value>Реальное улучшение: средний FPS {0}%, 1% low {1}%. Стоит оставить на этом ПК.</value></data>
+  <data name="bn.v.worse" xml:space="preserve"><value>Медленнее, чем было ({0}%). Рекомендуется отменить изменение.</value></data>
+  <data name="bn.v.same" xml:space="preserve"><value>Измеримой разницы нет: изменение в пределах разброса замера (±{0}%).</value></data>
+  <data name="bn.missing" xml:space="preserve"><value>PresentMon не найден. В релизной сборке он есть; для сборки из исходников положите консольный exe PresentMon рядом с Corvite.exe или в %ProgramData%\Corvite\Tools.</value></data>
+  <data name="bn.how" xml:space="preserve"><value>1. Запустите игру и встаньте в повторяемое место (или запустите встроенный бенчмарк).  2. Замер A.  3. Примените изменения, которые хотите проверить.  4. Замер B в том же месте.  Corvite использует Intel PresentMon: время кадров читается из Windows, в игру ничего не внедряется.</value></data>
+  <data name="bn.game" xml:space="preserve"><value>Процесс игры (имя exe)</value></data>
+  <data name="bn.detect" xml:space="preserve"><value>Найденная игра</value></data>
+  <data name="bn.len" xml:space="preserve"><value>Длительность</value></data>
+  <data name="bn.capA" xml:space="preserve"><value>Замер A (до)</value></data>
+  <data name="bn.capB" xml:space="preserve"><value>Замер B (после)</value></data>
+  <data name="bn.cancel" xml:space="preserve"><value>Отмена</value></data>
+  <data name="bn.clear" xml:space="preserve"><value>Очистить</value></data>
+  <data name="bn.chart" xml:space="preserve"><value>ВРЕМЯ КАДРА (МЕНЬШЕ — ЛУЧШЕ)</value></data>
+  <data name="bn.a" xml:space="preserve"><value>A · до</value></data>
+  <data name="bn.b" xml:space="preserve"><value>B · после</value></data>
+  <data name="bn.budget" xml:space="preserve"><value>пунктир: время кадра при среднем FPS</value></data>
+  <data name="bn.metric" xml:space="preserve"><value>Показатель</value></data>
+  <data name="bn.keep" xml:space="preserve"><value>Оставить изменения</value></data>
+  <data name="bn.back" xml:space="preserve"><value>Отменить последнее</value></data>
 </root>

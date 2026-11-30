@@ -22,7 +22,7 @@ public sealed class SectionVm : ObservableObject
     public string Name => Loc.I[$"n_{_key}"];
     public string Description => Loc.I[$"d_{_key}"];
     public string CountText => _count > 0 ? _count.ToString() : "";
-    public bool HasCounter => Id is not (Section.Overview or Section.Hardware or Section.RamTimings);
+    public bool HasCounter => Id is not (Section.Overview or Section.Hardware or Section.RamTimings or Section.Benchmark);
 
     public int Count { set { _count = value; OnPropertyChanged(nameof(CountText)); } }
     public bool IsSelected { get => _selected; set => SetProperty(ref _selected, value); }
@@ -123,10 +123,13 @@ public sealed class SectionPage : PageVm
     public ICommand ResetCommand { get; }
     /// <summary>Tuning guide card, only on the Processor and Graphics pages.</summary>
     public TuningGuideVm? Guide { get; }
-    public SectionPage(SectionVm sec, List<GroupVm> groups, ICommand reset, TuningGuideVm? guide = null) { _sec = sec; Groups = groups; ResetCommand = reset; Guide = guide; }
+    /// <summary>Extra card above the guide (NVIDIA tools on the Graphics page).</summary>
+    public GpuToolsVm? Tools { get; }
+    public SectionPage(SectionVm sec, List<GroupVm> groups, ICommand reset, TuningGuideVm? guide = null, GpuToolsVm? tools = null)
+    { _sec = sec; Groups = groups; ResetCommand = reset; Guide = guide; Tools = tools; }
     public string Title => _sec.Name;
     public string Description => _sec.Description;
-    public override void Refresh() { base.Refresh(); Guide?.Refresh(); foreach (var g in Groups) { g.Refresh(); foreach (var t in g.Items) t.Refresh(); } }
+    public override void Refresh() { base.Refresh(); Guide?.Refresh(); Tools?.Refresh(); foreach (var g in Groups) { g.Refresh(); foreach (var t in g.Items) t.Refresh(); } }
 }
 
 /// <summary>Placeholder for pages that belong to later development stages (TZ section 15).</summary>

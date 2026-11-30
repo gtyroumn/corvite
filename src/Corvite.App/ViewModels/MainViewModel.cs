@@ -39,7 +39,6 @@ public partial class MainViewModel : ObservableObject
     private Dictionary<string, double> _base = new();
     private bool _rpDone;
     private DateTime _lastApply = DateTime.MinValue;
-    private int _hotTicks;
     private GameSession? _game;
     private readonly Dictionary<string, TweakVm> _vms = new();
     private readonly DispatcherTimer _toastTimer = new() { Interval = TimeSpan.FromMilliseconds(2800) };
@@ -95,6 +94,7 @@ public partial class MainViewModel : ObservableObject
     {
         var def = TweakCatalog.All.FirstOrDefault(d => d.Id == id);
         if (def == null) return;
+        if (LockKey(id) == "lock.x3d") { Toast(Loc.I["x3d.why"]); return; }
         _tool = VendorTools.Resolve(def.Section, Info, _engine.IsDriverBound(id));
         _toolFor = def;
         if (_tool == null || !_tool.IsOfficial) { Toast(Loc.I["tool.none"]); return; }
@@ -157,6 +157,8 @@ public partial class MainViewModel : ObservableObject
         {
             var gd = TweakCatalog.All.FirstOrDefault(x => x.IsGuard && x.Id == kv.Key);
             if (gd == null || double.IsNaN(kv.Value)) continue;
+            // up to 0.x the threshold applied to CPU and GPU together with 92 °C as default; it is now the GPU core limit
+            if (gd.Id == "g_temp" && Math.Abs(kv.Value - 92) < 1e-9) continue;
             _s[gd.Id] = gd.IsToggle ? (kv.Value >= 0.5 ? 1 : 0) : Math.Clamp(kv.Value, gd.Min, gd.Max);
         }
         _a = new Dictionary<string, double>(_s);
@@ -167,6 +169,7 @@ public partial class MainViewModel : ObservableObject
         void Sec(Section id, string key, string icon) => Sections.Add(new SectionVm(id, key, icon));
         Sec(Section.Overview, "overview", "M3,3 h8 v8 h-8 z M13,3 h8 v5 h-8 z M13,11 h8 v10 h-8 z M3,14 h8 v7 h-8 z");
         Sec(Section.Hardware, "hardware", "M4,4 h16 v12 h-16 z M8,20 h8 M12,16 v4");
+        Sec(Section.Benchmark, "bench", "M3,20 h18 M6,20 v-6 M11,20 v-11 M16,20 v-8 M4,9 l5,-4 l5,3 l6,-5");
         Sec(Section.Windows, "system", "M4,7 h10 M18,7 h2 M4,17 h2 M10,17 h10 M14,7 a2,2 0 1 0 4,0 a2,2 0 1 0 -4,0 M6,17 a2,2 0 1 0 4,0 a2,2 0 1 0 -4,0");
         Sec(Section.Cpu, "cpu", "M7,7 h10 v10 h-10 z M10,3 v4 M14,3 v4 M10,17 v4 M14,17 v4 M3,10 h4 M3,14 h4 M17,10 h4 M17,14 h4");
         Sec(Section.Gpu, "gpu", "M2.5,6 h19 v11 h-19 z M6,20 h12 M16,9.5 h2.5 M16,13.5 h2.5 M12,11.5 a3,3 0 1 0 -6,0 a3,3 0 1 0 6,0");
@@ -201,6 +204,7 @@ public partial class MainViewModel : ObservableObject
     private async void StartHardwareDetection()
     {
         HardwareInfo info;
+        _ = Task.Run(UnpackPresentMon);
         try { info = await Task.Run(HardwareDetector.Detect); }
         catch { info = HardwareInfo.Placeholder; }
 
@@ -233,7 +237,9 @@ public partial class MainViewModel : ObservableObject
 
     /// <summary>A tweak is usable when it has a real implementation that fits this machine (guards are app features).</summary>
     public bool IsSupported(string id) => _vms[id].IsGuard || _engine.IsAvailable(id, Info);
-    public string LockKey(string id) => _engine.Has(id) ? "lock.na" : _engine.IsDriverBound(id) ? "lock.drv" : "lock.soon";
+    public string LockKey(string id) =>
+        id is "plan" or "park" && CpuTraits.IsDualCcdX3d(Info.CpuName) ? "lock.x3d"
+        : _engine.Has(id) ? "lock.na" : _engine.IsDriverBound(id) ? "lock.drv" : "lock.soon";
 
     private async Task SyncSystemAsync()
     {
@@ -241,15 +247,18 @@ public partial class MainViewModel : ObservableObject
         bool created = false;
         Dictionary<string, double> vals;
         BaselineData? b;
+        List<string> added = new();
         try
         {
-            (vals, b, created) = await Task.Run(() =>
+            (vals, b, created, added) = await Task.Run(() =>
             {
                 var v = _engine.ReadAll(hw);
                 var bl = BaselineStore.Load();
                 bool c = false;
+                var a = new List<string>();
                 if (bl == null) { bl = _engine.CreateBaseline(hw); c = true; }
-                return (v, bl, c);
+                else a = _engine.ExtendBaseline(bl, hw, v);   // settings added by a newer version get their original value saved too
+                return (v, bl, c, a);
             });
         }
         catch (Exception ex)
@@ -265,7 +274,9 @@ public partial class MainViewModel : ObservableObject
         _profile = DetectProfileLocal();
         RefreshAll();
         if (created) Toast(Loc.I["bk_cr"]);
+        else if (added.Count > 0) Log.Info($"baseline now also covers {added.Count} newer settings");
         StartGameSession();
+        _ = CheckLastSessionAsync();
 
         // NVIDIA card but no driver library: tell the user which official driver is needed
         if (Info.GpuBrand == GpuVendor.Nvidia && !await Task.Run(() => Prerequisites.NvidiaRuntimePresent))
@@ -276,7 +287,7 @@ public partial class MainViewModel : ObservableObject
     {
         if (_game != null) return;
         _game = new GameSession(_engine.DryRun);
-        _game.GameStarted += n => Application.Current?.Dispatcher.InvokeAsync(() => Toast(Loc.I["game.on"] + n));
+        _game.GameStarted += n => Application.Current?.Dispatcher.InvokeAsync(() => { Toast(Loc.I["game.on"] + n); _bench?.Refresh(); });
         _game.GameEnded += n => Application.Current?.Dispatcher.InvokeAsync(() => Toast(Loc.I["game.off"] + n));
         _game.Start();
     }
@@ -291,6 +302,15 @@ public partial class MainViewModel : ObservableObject
 
     private double BaseVal(TweakDef d) => _base.TryGetValue(d.Id, out var v) ? v : ProfileEngine.Preset("stock", Platform)[d.Id];
 
+    /// <summary>Profile preset for this machine: GPU values come from the card's reference list; "keep" entries become the original value.</summary>
+    private Dictionary<string, double> PresetFor(string profile)
+    {
+        var pr = ProfileEngine.Preset(profile, Platform, Info.GpuName);
+        foreach (var d in TweakCatalog.All)
+            if (double.IsNaN(pr[d.Id])) pr[d.Id] = BaseVal(d);
+        return pr;
+    }
+
     /// <summary>Like ProfileEngine.DetectProfile, but locked tweaks are ignored and "stock" means the saved baseline.</summary>
     private string DetectProfileLocal()
     {
@@ -298,7 +318,7 @@ public partial class MainViewModel : ObservableObject
         if (ids.All(d => Math.Abs(_s[d.Id] - BaseVal(d)) < 1e-9)) return "stock";
         foreach (var p in new[] { "safe", "game", "max" })
         {
-            var pr = ProfileEngine.Preset(p, Platform);
+            var pr = PresetFor(p);
             if (ids.All(d => Math.Abs(_s[d.Id] - pr[d.Id]) < 1e-9)) return p;
         }
         return ProfileEngine.Custom;
@@ -388,6 +408,7 @@ public partial class MainViewModel : ObservableObject
     private void Navigate(Section id)
     {
         _cur = id;
+        if (id == Section.Gpu) GpuTools?.Start(); else _gpuTools?.Stop();   // live GPU state only while the page is open
         var sec = Sections.First(x => x.Id == id);
         foreach (var s in Sections) s.IsSelected = s.Id == id;
         CurrentPage = id switch
@@ -395,6 +416,7 @@ public partial class MainViewModel : ObservableObject
             Section.Overview => new OverviewPage(this),
             Section.Hardware => new HardwarePage(this),
             Section.RamTimings => new RamTimingsPage(this),
+            Section.Benchmark => Bench,
             Section.Gpu when Hw.Gpu is GpuVendor.IntelArc or GpuVendor.Unknown => new PlannedPage(sec, "unsup"),
             _ => BuildSectionPage(sec)
         };
@@ -413,7 +435,7 @@ public partial class MainViewModel : ObservableObject
             id => { _settings.GpuGuide = id; SettingsStore.Save(_settings); });
         // the graphics guide lists desktop cards only
         TuningGuideVm? guide = sec.Id == Section.Cpu ? _cpuGuide : sec.Id == Section.Gpu && Platform != PlatformKind.Laptop ? _gpuGuide : null;
-        return new SectionPage(sec, groups, ResetSectionCommand, guide);
+        return new SectionPage(sec, groups, ResetSectionCommand, guide, sec.Id == Section.Gpu ? GpuTools : null);
     }
 
     [RelayCommand]
@@ -428,9 +450,9 @@ public partial class MainViewModel : ObservableObject
     [RelayCommand]
     private void SelectProfile(ProfileVm p)
     {
-        var pr = ProfileEngine.Preset(p.Id, Platform);
+        var pr = PresetFor(p.Id);
         foreach (var d in TweakCatalog.All.Where(d => !d.IsGuard && IsSupported(d.Id)))
-            _s[d.Id] = p.Id == "stock" ? BaseVal(d) : pr[d.Id];
+            _s[d.Id] = p.Id == "stock" ? BaseVal(d) : Math.Clamp(pr[d.Id], d.Min, ProfileEngine.EffectiveMax(d, Platform));
         _profile = p.Id;
         RefreshAll();
         Toast(Loc.I["toast.prof1"] + p.Name + Loc.I["toast.prof2"]);
@@ -504,6 +526,7 @@ public partial class MainViewModel : ObservableObject
             _hist.Push(new HistEntry(rep.Before.Where(kv => rep.Done.Contains(kv.Key)).ToDictionary(kv => kv.Key, kv => kv.Value), prior, DateTime.Now, rep.Done.ToList()));
             _lastApply = DateTime.Now;
             _hotTicks = 0;
+            UpdateOcSince();
         }
         _profile = DetectProfileLocal();
         IsBusy = false;
@@ -528,21 +551,6 @@ public partial class MainViewModel : ObservableObject
     private async Task Undo() => await UndoCore(Loc.I["undo_t"]);
 
     private Task UndoCore(string toastPrefix) => UndoSteps(1, toastPrefix);
-
-    /// <summary>Overheat watchdog (TZ 7.1): two consecutive hot samples soon after an apply roll the last change back.</summary>
-    private void Watchdog(SensorSample s)
-    {
-        if (IsBusy || _hist.Count == 0 || _s["g_roll"] < 0.5) return;
-        if (DateTime.Now - _lastApply > TimeSpan.FromMinutes(15)) return;
-        var t = Math.Max(s.CpuTemp ?? 0, s.GpuTemp ?? 0);
-        _hotTicks = t >= _s["g_temp"] ? _hotTicks + 1 : 0;
-        if (_hotTicks >= 2)
-        {
-            _hotTicks = 0;
-            Log.Info($"watchdog rollback at {t:0} °C");
-            _ = UndoCore(Loc.I["toast.rollback"] + " · ");
-        }
-    }
 
     // ---------------------------------------------------------------- backup of original settings (TZ 13)
     /// <summary>Uninstall is offered only for an installed copy (not for a portable one or a debug build).</summary>
@@ -571,6 +579,7 @@ public partial class MainViewModel : ObservableObject
         catch (Exception ex) { failed = new() { ["all"] = ex.Message }; }
         foreach (var kv in _base) if (!failed.ContainsKey(kv.Key)) SetBoth(kv.Key, kv.Value);
         _hist.Clear();
+        UpdateOcSince();
         _profile = DetectProfileLocal();
         IsBusy = false;
         Toast(failed.Count > 0 ? Loc.I["toast.fail"] + string.Join(", ", failed.Keys) : Loc.I["bk_done"]);

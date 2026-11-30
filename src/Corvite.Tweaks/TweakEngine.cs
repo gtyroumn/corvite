@@ -89,6 +89,22 @@ public sealed class TweakEngine
         return b;
     }
 
+    /// <summary>
+    /// Adds settings that the saved original copy does not cover yet (tweaks added by a newer Corvite version, or hardware that
+    /// became available). Values already in the copy are never touched, so it still describes the machine before Corvite.
+    /// Returns the ids that were added.
+    /// </summary>
+    public List<string> ExtendBaseline(BaselineData b, HardwareInfo hw, IReadOnlyDictionary<string, double> current)
+    {
+        var missing = current.Keys.Where(id => !b.Snapshots.ContainsKey(id) && IsAvailable(id, hw)).ToList();
+        if (missing.Count == 0) return missing;
+        var snaps = CaptureAll(missing);
+        foreach (var kv in snaps) { b.Snapshots[kv.Key] = kv.Value; b.Values[kv.Key] = current[kv.Key]; }
+        if (!DryRun) BaselineStore.Save(b);
+        Log.Info($"baseline extended with: {string.Join(", ", snaps.Keys)}");
+        return snaps.Keys.ToList();
+    }
+
     /// <summary>Applies the requested values in priority order. Each step is logged; a failure never stops the rest.</summary>
     public ApplyReport Apply(IReadOnlyDictionary<string, double> changes)
     {

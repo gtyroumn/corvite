@@ -3,3 +3,6 @@ obj/
 .vs/
 *.user
 *.zip
+
+# PresentMon is downloaded by the release workflow, never committed
+src/Corvite.App/Tools/
